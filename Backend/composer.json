@@ -1,0 +1,22 @@
+{
+    "name": "thinkriot/backend",
+    "description": "ThinkRiot Debate Platform Backend",
+    "type": "project",
+    "license": "MIT",
+    "autoload": {
+        "psr-4": {
+            "Thinkriot\\Backend\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Crisdean Annigeri",
+            "email": "infydean@gmail.com"
+        }
+    ],
+    "minimum-stability": "stable",
+    "require": {
+        "firebase/php-jwt": "^7.0",
+        "vlucas/phpdotenv": "^5.6"
+    }
+}
