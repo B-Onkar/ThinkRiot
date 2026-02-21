@@ -5,13 +5,14 @@ import Projects from "../sections/Projects";
 import Testimonial from "../sections/Testimonial";
 import Contact from "../sections/Contact";
 import Footer from '../sections/Footer';
-
+import  Working from '../sections/Working';
 const Landingpg = () => {
   return (
     <div className="container mx-auto max-w-7xl">
       <Navbar />
       <Hero />
       <About />
+      <Working />
       <Projects />
       <Testimonial />
       <Contact />

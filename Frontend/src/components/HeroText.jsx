@@ -44,6 +44,17 @@ const HeroText = () => {
           </motion.p>
         </div>
       </div>
+      <div className="md:flex hidden mt-60 ml-19 h-25 ">
+        <motion.button
+          className="w-75 backdrop-blur-xs bg-primary/40 border-2 cursor-pointer rounded-4xl text-xl"
+          initial="hidden"
+          animate="visible"
+          variants={variants}
+          transition={{ delay: 2.5 }}
+        >
+          Get Started
+        </motion.button>
+      </div>
       {/* Mobile View */}
       <div className="flex flex-col space-y-6 md:hidden">
         <div>
@@ -76,9 +87,18 @@ const HeroText = () => {
           >
             Debate Arena
           </motion.p>
+        <motion.button
+          className="w-65  mt-20 h-18 backdrop-blur-xs bg-primary/40 border-2 cursor-pointer rounded-4xl text-xl"
+          initial="hidden"
+          animate="visible"
+          variants={variants}
+          transition={{ delay: 2.5 }}
+        >
+          Get Started
+        </motion.button>
+      </div>
         </div>
       </div>
-    </div>
   );
 };
 

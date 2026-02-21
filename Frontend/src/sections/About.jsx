@@ -1,13 +1,11 @@
 import { useRef } from "react";
-import Card from "../components/Card";
 import { Globe } from "../components/globe";
-import CopyEmailButton from "../components/CopyEmailButton";
 import { Frameworks } from "../components/Frameworks";
 
 const About = () => {
   const grid2Container = useRef();
   return (
-    <section className="c-space section-spacing" id="about">
+    <section className="c-space section-spacing"id="about">
       <h2 className="text-heading">About Project</h2>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-6 md:auto-rows-[18rem] mt-12">
         {/* Grid 1 */}
@@ -22,10 +20,10 @@ const About = () => {
               ThinkRiot is a cutting-edge human vs AI debate platform. Leveraging GSAP, Three.js, and advanced Speech-to-Text models, we provide an immersive arena where your arguments are transcribed and countered in real-time. Test your wit against the world's most sophisticated AI debaters.
             </p>
           </div>
-          <div className="absolute inset-x-0 pointer-evets-none -bottom-4 h-1/2 sm:h-1/3 bg-gradient-to-t from-indigo" />
+          <div className="absolute inset-x-0 pointer-events-none -bottom-4 h-1/2 sm:h-1/3 bg-gradient-to-t from-indigo" />
         </div>
         {/* Grid 3 */}
-        <div className="grid-black-color grid-2" style={{ height: 592 }}>
+        <div className="grid-black-color grid-2 min-h-[592px]">
           <div className="z-10 w-[50%]">
             <p className="headtext">Global Arena</p>
             <p className="subtext">
@@ -37,7 +35,7 @@ const About = () => {
           </figure>
         </div>
         {/* Grid 5 */}
-        <div className="grid-default-color grid-5 relative" style={{ width: 1160 }}>
+        <div className="grid-default-color grid-5 relative md:w-[1160px]">
           <div className="z-10 w-[50%]">
             <p className="headText">Powered By</p>
             <p className="subtext">
