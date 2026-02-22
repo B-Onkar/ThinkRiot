@@ -9,6 +9,11 @@ function Navigation() {
         </a>
       </li>
       <li className="nav-li">
+        <a className="nav-link" href="#level">
+          Leaderboard
+        </a>
+      </li>
+      <li className="nav-li">
         <a className="nav-link" href="#about">
           How It Works
         </a>

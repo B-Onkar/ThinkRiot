@@ -6,11 +6,13 @@ import Testimonial from "../sections/Testimonial";
 import Contact from "../sections/Contact";
 import Footer from '../sections/Footer';
 import  Working from '../sections/Working';
+import Level from '../sections/Level';
 const Landingpg = () => {
   return (
     <div className="container mx-auto max-w-7xl">
       <Navbar />
       <Hero />
+      <Level/>
       <About />
       <Working />
       <Projects />
