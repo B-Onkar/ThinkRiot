@@ -14,18 +14,18 @@ const ParallaxBackground = () => {
       <div className="relative h-screen overflow-y-hidden">
         {/* Background Sky */}
         <div
-          className="absolute inset-0 w-full h-screen -z-50"
+          className="absolute inset-0 w-full h-screen"
           style={{
             backgroundImage: "url(/assets/concept1-1.jpeg)",
             backgroundPosition: "bottom",
             backgroundSize: "cover",
           }}
         />
-          <Scene />
+        <Scene />
         {/* Mountain Layer 3 */}
-        
+
         <motion.div
-          className="absolute inset-0 -z-40"
+          className="absolute inset-0"
           style={{
             backgroundImage: "url(/assets/)",
             backgroundPosition: "bottom",
@@ -33,11 +33,11 @@ const ParallaxBackground = () => {
             y: mountain3Y,
           }}
         />
-        {/* Planets */}
+        {/* Planets (Hidden or No Image) */}
         <motion.div
-          className="absolute inset-0 -z-30"
+          className="absolute inset-0"
           style={{
-            backgroundImage: "url(/assets/)",
+            backgroundImage: "none",
             backgroundPosition: "bottom",
             backgroundSize: "cover",
             x: planetsX,
@@ -45,7 +45,7 @@ const ParallaxBackground = () => {
         />
         {/* Mountain Layer 2 */}
         <motion.div
-          className="absolute inset-0 -z-20"
+          className="absolute inset-0"
           style={{
             backgroundImage: "url(/assets/)",
             backgroundPosition: "bottom",
@@ -55,7 +55,7 @@ const ParallaxBackground = () => {
         />
         {/* Mountaine Layer 1 */}
         <motion.div
-          className="absolute inset-0 -z-10"
+          className="absolute inset-0"
           style={{
             backgroundImage: "url(/assets/)",
             backgroundPosition: "bottom",

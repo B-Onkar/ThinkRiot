@@ -1,4 +1,4 @@
-import { Timeline } from "../components/Timeline";
+import { Timeline } from "../../components/LandingPg/Timeline";
 const working = [
   {
     title: "Concept & Vision",

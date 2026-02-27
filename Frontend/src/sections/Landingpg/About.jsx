@@ -1,6 +1,6 @@
 import { useRef } from "react";
-import { Globe } from "../components/globe";
-import { Frameworks } from "../components/Frameworks";
+import { Globe } from "../../components/LandingPg/globe";
+import { Frameworks } from "../../components/LandingPg/Frameworks";
 
 const About = () => {
   const grid2Container = useRef();

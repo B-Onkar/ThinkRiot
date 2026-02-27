@@ -1,32 +1,30 @@
 import { useState } from "react";
 import { motion } from "motion/react";
-function Navigation() {
+import { Link } from "react-router-dom";
+
+
+function Navigation({ val }) {
   return (
     <ul className="nav-ul">
       <li className="nav-li">
-        <a className="nav-link" href="#home">
+        <a className="nav-link" href="/#home">
           Home
         </a>
       </li>
       <li className="nav-li">
-        <a className="nav-link" href="#level">
+        <a className="nav-link" href="/#level">
           Leaderboard
         </a>
       </li>
       <li className="nav-li">
-        <a className="nav-link" href="#about">
+        <a className="nav-link" href="/#about">
           How It Works
         </a>
       </li>
       <li className="nav-li">
-        <a className="nav-link" href="#work">
-          Debates
-        </a>
-      </li>
-      <li className="nav-li">
-        <a className="nav-link" href="#contact">
+        <Link className="nav-link" to="/debate">
           Join the Arena
-        </a>
+        </Link>
       </li>
     </ul>
   );
@@ -34,15 +32,15 @@ function Navigation() {
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   return (
-    <div className="fixed inset-x-0 z-20 w-full backdrop-blur-lg bg-primary/40">
+    <div className="fixed inset-x-0 z-50 w-full backdrop-blur-lg bg-primary/40">
       <div className="mx-auto c-space max-w-7xl">
         <div className="flex items-center justify-between py-2 sm:py-0">
-          <a
-            href="/"
+          <Link
+            to="/"
             className="text-xl font-bold transition-colors text-neutral-400 hover:text-white"
           >
             ThinkRiot
-          </a>
+          </Link>
           <button
             onClick={() => setIsOpen(!isOpen)}
             className="flex cursor-pointer text-neutral-400 hover:text-white focus:outline-none sm:hidden"
