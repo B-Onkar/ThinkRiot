@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import Navbar from '../sections/Landingpg/Navbar';
 import Topic from '../sections/Debate/Topic';
 import Opponent from '../sections/Debate/Opponent';
@@ -8,12 +9,13 @@ import Opponent from '../sections/Debate/Opponent';
 const Debate = () => {
   const [selectedTopic, setSelectedTopic] = useState('');
   const [selectedOpponent, setSelectedOpponent] = useState('');
+  const navigate = useNavigate();
 
   const handleStartDebate = () => {
     if (selectedTopic && selectedOpponent) {
-      console.log('Starting debate:', { topic: selectedTopic, opponent: selectedOpponent });
-      // TODO: Navigate to the actual debate arena or update view state
-      alert(`Starting debate...\nTopic: ${selectedTopic}\nOpponent: ${selectedOpponent}\n\n(Future: Navigate to debate arena)`);
+      navigate('/debate/arena', {
+        state: { topic: selectedTopic, opponent: selectedOpponent }
+      });
     }
   };
 
