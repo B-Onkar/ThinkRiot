@@ -44,61 +44,39 @@ const HeroText = () => {
           </motion.p>
         </div>
       </div>
-      <div className="md:flex hidden mt-60 ml-19 h-25 ">
-        <motion.button
-          className="w-75 backdrop-blur-xs bg-primary/40 border-2 cursor-pointer rounded-4xl text-xl"
-          initial="hidden"
-          animate="visible"
-          variants={variants}
-          transition={{ delay: 2.5 }}
-        >
-          Get Started
-        </motion.button>
-      </div>
       {/* Mobile View */}
       <div className="flex flex-col space-y-6 md:hidden">
-        <div>
-          <motion.p
-            className="text-5xl font-black text-neutral-300"
-            variants={variants}
-            initial="hidden"
-            animate="visible"
-            transition={{ delay: 1.2 }}
-          >
-            ThinkRiot
-          </motion.p>
-          <motion.div
-            variants={variants}
-            initial="hidden"
-            animate="visible"
-            transition={{ delay: 1.5 }}
-          >
-            <FlipWords
-              words={words}
-              className="font-bold text-white text-7xl"
-            />
-          </motion.div>
-          <motion.p
-            className="text-4xl font-black text-neutral300"
-            variants={variants}
-            initial="hidden"
-            animate="visible"
-            transition={{ delay: 1.8 }}
-          >
-            Debate Arena
-          </motion.p>
-        <motion.button
-          className="w-65  mt-20 h-18 backdrop-blur-xs bg-primary/40 border-2 cursor-pointer rounded-4xl text-xl"
+        <motion.p
+          className="text-5xl font-black text-neutral-300"
+          variants={variants}
           initial="hidden"
           animate="visible"
-          variants={variants}
-          transition={{ delay: 2.5 }}
+          transition={{ delay: 1.2 }}
         >
-          Get Started
-        </motion.button>
+          ThinkRiot
+        </motion.p>
+        <motion.div
+          variants={variants}
+          initial="hidden"
+          animate="visible"
+          transition={{ delay: 1.5 }}
+        >
+          <FlipWords
+            words={words}
+            className="font-bold text-white text-7xl"
+          />
+        </motion.div>
+        <motion.p
+          className="text-4xl font-black text-neutral-300"
+          variants={variants}
+          initial="hidden"
+          animate="visible"
+          transition={{ delay: 1.8 }}
+        >
+          Debate Arena
+        </motion.p>
       </div>
-        </div>
-      </div>
+    </div>
   );
 };
 
