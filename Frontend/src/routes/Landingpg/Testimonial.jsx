@@ -8,7 +8,18 @@ const ReviewCard = ({ img, name, username, body }) => {
   return (
     <figure
       className={twMerge(
-        "relative h-full w-64 cursor-pointer overflow-hidden rounded-xl border p-4 border-gray-50/[.1] bg-gradient-to-r bg-indigo to-storm hover:bg-royal hover-animation"
+        `
+    relative h-full w-64 cursor-pointer overflow-hidden 
+    rounded-2xl p-5 
+    bg-aqua/10 backdrop-blur-md
+    border border-aqua/20
+    shadow-[0_0_30px_rgba(51,194,204,0.08)]
+    transition-all duration-300
+    hover:bg-aqua/15 
+    hover:border-aqua/40
+    hover:shadow-[0_0_40px_rgba(51,194,204,0.25)]
+    hover:-translate-y-2
+    `
       )}
     >
       <div className="flex flex-row items-center gap-2">
@@ -46,8 +57,9 @@ export default function Testimonial() {
             <ReviewCard key={review.username} {...review} />
           ))}
         </Marquee>
-        <div className="absolute inset-y-0 left-0 w-1/4 pointer-events-none bg-gradient-to-r from-primary"></div>
-        <div className="absolute inset-y-0 right-0 w-1/4 pointer-events-none bg-gradient-to-l from-primary"></div>
+        <div className="absolute inset-y-0 left-0 w-1/6 pointer-events-none bg-gradient-to-r from-black via-[#01020a] to-transparent"></div>
+
+        <div className="absolute inset-y-0 right-0 w-1/6 pointer-events-none bg-gradient-to-l from-black via-[#01020a] to-transparent"></div>
       </div>
     </div>
   );

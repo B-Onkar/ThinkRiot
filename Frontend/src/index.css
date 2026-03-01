@@ -189,7 +189,7 @@ body {
 }
 
 .grid-default-color {
-  @apply p-6 bg-gradient-to-b from-storm to-indigo rounded-2xl;
+  @apply p-6 bg-gradient-to-b from-aqua/10 to-aqua/7 rounded-2xl;
 }
 
 .grid-special-color {
@@ -222,28 +222,6 @@ body {
   z-index: 50;
 }
 
-.arena-chat-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.08) transparent;
-}
-
-.arena-chat-scroll::-webkit-scrollbar {
-  display: block;
-  width: 6px;
-}
-
-.arena-chat-scroll::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.arena-chat-scroll::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 3px;
-}
-
-.arena-chat-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.15);
-}
 
 .arena-avatar {
   @apply w-8 h-8 rounded-xl flex items-center justify-center mt-1;

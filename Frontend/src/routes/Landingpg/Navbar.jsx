@@ -17,7 +17,7 @@ function Navigation({ val }) {
         </a>
       </li>
       <li className="nav-li">
-        <a className="nav-link" href="/#about">
+        <a className="nav-link" href="/#working">
           How It Works
         </a>
       </li>

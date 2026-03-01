@@ -1,12 +1,12 @@
-import Navbar from "../sections/Landingpg/Navbar";
-import Hero from "../sections/Landingpg/Hero";
-import About from "../sections/Landingpg/About";
-import Projects from "../sections/Landingpg/Projects";
-import Testimonial from "../sections/Landingpg/Testimonial";
-import Contact from "../sections/Landingpg/Contact";
-import Footer from '../sections/Landingpg/Footer';
-import  Working from '../sections/Landingpg/Working';
-import Level from '../sections/Landingpg/Level';
+import Navbar from "../routes/Landingpg/Navbar";
+import Hero from "../routes/Landingpg/Hero"
+import About from "../routes/Landingpg/About";
+import Projects from "../routes/Landingpg/Projects";
+import Testimonial from "../routes/Landingpg/Testimonial";
+import Contact from "../routes/Landingpg/Contact";
+import Footer from '../routes/Landingpg/Footer';
+import  Working from '../routes/Landingpg/Working';
+import Level from '../routes/Landingpg/Level';
 const Landingpg = () => {
   return (
     <div className="container mx-auto max-w-7xl">
