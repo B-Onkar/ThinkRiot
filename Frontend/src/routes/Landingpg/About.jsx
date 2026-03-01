@@ -20,7 +20,7 @@ const About = () => {
               ThinkRiot is a cutting-edge human vs AI debate platform. Leveraging GSAP, Three.js, and advanced Speech-to-Text models, we provide an immersive arena where your arguments are transcribed and countered in real-time. Test your wit against the world's most sophisticated AI debaters.
             </p>
           </div>
-          <div className="absolute inset-x-0 pointer-events-none -bottom-4 h-1/2 sm:h-1/3 bg-gradient-to-t from-indigo" />
+          <div className="absolute inset-x-0 pointer-events-none -bottom-4 h-1/2 sm:h-1/3 bg-gradient-to-t from-black/30 via-aqua/10 to-transparent" />
         </div>
         {/* Grid 3 */}
         <div className="grid-black-color grid-2 min-h-[592px]">

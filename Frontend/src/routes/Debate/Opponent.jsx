@@ -66,7 +66,7 @@ const Opponent = ({ selectedOpponent, onSelectOpponent, isLoggedIn = false }) =>
                                         <Lock className="w-5 h-5 text-gray-500" />
                                     </div>
                                 ) : isSelected ? (
-                                    <div className="absolute top-4 right-4 w-3 h-3 rounded-full bg-[#152dae] animate-pulse" />
+                                    <div className="absolute top-4 right-4 w-3 h-3 rounded-full bg-aqua animate-pulse" />
                                 ) : null}
                                 <h3 className="text-xl font-bold text-white mb-2">{opponent.name}</h3>
                                 {isLocked && (

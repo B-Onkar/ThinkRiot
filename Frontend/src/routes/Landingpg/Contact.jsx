@@ -60,7 +60,7 @@ const Contact = () => {
         refresh
       />
       {showAlert && <Alert type={alertType} text={alertMessage} />}
-      <div className="flex flex-col items-center justify-center max-w-md p-5 mx-auto border border-white/10 rounded-2xl bg-primary">
+      <div className="flex flex-col items-center justify-center max-w-md p-5 mx-auto border border-white/10 rounded-2xl bg-aqua/6">
         <div className="flex flex-col items-start w-full gap-5 mb-10">
           <h2 className="text-heading">Let's Talk</h2>
           <p className="font-normal text-neutral-400">
@@ -117,10 +117,23 @@ const Contact = () => {
               onChange={handleChange}
               required
             />
+            {/*     relative h-full w-64 cursor-pointer overflow-hidden 
+    relative h-full w-64 cursor-pointer overflow-hidden 
+    rounded-2xl p-5 
+    bg-aqua/10 backdrop-blur-md
+    border border-aqua/20
+    shadow-[0_0_30px_rgba(51,194,204,0.08)]
+    transition-all duration-300
+    hover:bg-aqua/15 
+    hover:border-aqua/40
+    hover:shadow-[0_0_40px_rgba(51,194,204,0.25)]
+    hover:-translate-y-2 */}
           </div>
           <button
             type="submit"
-            className="w-full px-1 py-3 text-lg text-center rounded-md cursor-pointer bg-radial from-lavender to-royal hover-animation"
+            className="w-full px-1 py-3 text-lg text-center rounded-md cursor-pointer border border-aqua/20 bg-aqua/10 backdrop-blur-md  hover:bg-aqua/15 
+    hover:border-aqua/40
+    hover:shadow-[0_0_40px_rgba(51,194,204,0.25)] hover-animation"
           >
             {!isLoading ? "Send" : "Sending..."}
           </button>

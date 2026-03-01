@@ -3,7 +3,6 @@ import Spline from "@splinetool/react-spline";
 
 const AuthRobot = () => {
   useEffect(() => {
-    // Suppress the known Spline runtime "position" error (internal bug)
     const errorHandler = (event) => {
       if (
         event.message &&
@@ -21,7 +20,7 @@ const AuthRobot = () => {
   return (
     <div className="w-full h-screen">
       {/* <div className="w-full h-full"> */}
-      <Spline scene="https://prod.spline.design/4eMiESQHbxEKNTvg/scene.splinecode" />
+      <Spline scene="https://prod.spline.design/4eMiESQHbxEKNTvg/scene.splinecode"/>
       {/* </div> */}
     </div>
   );
