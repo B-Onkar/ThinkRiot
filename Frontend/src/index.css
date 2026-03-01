@@ -409,7 +409,8 @@ body {
   background: rgba(51, 194, 204, 0.08);
 }
 
-//===========================================================
+/*===========================================================*/
+/*@plugin "@tailwindcss/typography";*/
 
 @theme {
   --font-sans: "Funnel Display", ui-sans-serif, system-ui, sans-serif;
