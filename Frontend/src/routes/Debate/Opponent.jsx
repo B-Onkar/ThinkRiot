@@ -1,5 +1,4 @@
 import React from 'react';
-import { Lock } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 const opponents = [

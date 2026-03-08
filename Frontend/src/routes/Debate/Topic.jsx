@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { TrendingUp,Sparkles, Cpu, Globe, Scale, BookOpen, Atom } from 'lucide-react';
+import { TrendingUp,Sparkles, Cpu, Globe, Scale, BookOpen, Atom, Globe2Icon, Kayak } from 'lucide-react';
 
 const categories = [
     {id:'trend', name: 'Trending', icon: <TrendingUp className="w-5 h-5" />, color: 'from-red-600/20 to-yellow-600/10 border-orange-500/30' },
@@ -8,9 +8,10 @@ const categories = [
   { id: 'society', name: 'Society & Culture', icon: <Globe className="w-5 h-5" />, color: 'from-purple-600/20 to-pink-600/10 border-purple-500/30' },
   { id: 'ethics', name: 'Ethics & Morality', icon: <Scale className="w-5 h-5" />, color: 'from-amber-600/20 to-orange-600/10 border-amber-500/30' },
   { id: 'philosophy', name: 'Philosophy', icon: <BookOpen className="w-5 h-5" />, color: 'from-emerald-600/20 to-teal-600/10 border-emerald-500/30' },
-  { id: 'science', name: 'Science', icon: <Atom className="w-5 h-5" />, color: 'from-indigo-600/20 to-blue-600/10 border-indigo-500/30' }
+  { id: 'science', name: 'Science', icon: <Atom className="w-5 h-5" />, color: 'from-indigo-600/20 to-blue-600/10 border-indigo-500/30' },
+  {id:'geopolitics', name:"Geography and Politics", icon:<Globe2Icon className='w-5 h-5' />, color:'from-rose-600/20 to-red-600/10 border-rose-500/40'},
+  {id:'sports', name:'Sports',icon:<Kayak className='w-5 h-5' />,color:'from-sand-600/20 to-slate-600/20 border-sand-500/30'},
 ];
-
 const predefinedTopics = {
     trend: [
     "Is the metaverse a revolutionary new frontier or just a passing fad?",
@@ -41,6 +42,14 @@ const predefinedTopics = {
     "Should humanity focus on colonizing Mars or fixing Earth?",
     "Is string theory a physical reality or just mathematical elegance?",
     "Are we alone in the universe?"
+  ],
+  geopolitics:[
+    "Which Tension causing petrolium expenses to increase",
+    "Does remote work decrease overall human connection and productivity?"
+  ],
+  sports:[
+    "genZ's are more incliend towards E-sports rather than a physical sports ",
+    "X y z zy fydgydfybf"
   ]
 };
 

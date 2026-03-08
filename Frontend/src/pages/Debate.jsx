@@ -2,9 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, Volume2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import Navbar from '../sections/Landingpg/Navbar';
-import Topic from '../sections/Debate/Topic';
-import Opponent from '../sections/Debate/Opponent';
+import Navbar from '../routes/Landingpg/Navbar';
+import Topic from '../routes/Debate/Topic';
+import Opponent from '../routes/Debate/Opponent';
 
 const Debate = () => {
   const [selectedTopic, setSelectedTopic] = useState('');
