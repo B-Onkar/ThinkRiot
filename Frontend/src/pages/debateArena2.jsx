@@ -1,28 +1,195 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { debateAPI } from '../api/debateAPI';
 
-export default function App() {
+import Sidebar from '../components/DebateArena/Sidebar';
+import Header from '../components/DebateArena/Header';
+import ChatArea from '../components/DebateArena/ChatArea';
+import InputBar from '../components/DebateArena/InputBar';
+import SearchModal from '../components/DebateArena/SearchModal';
+import ProfileModal from '../components/DebateArena/ProfileModal';
+import NewDebateModal from '../components/DebateArena/NewDebateModal';
+
+import { OPENROUTER_CONFIG } from '../config';
+
+const OPENROUTER_URL = OPENROUTER_CONFIG.apiUrl;
+const OPENROUTER_API_KEY = OPENROUTER_CONFIG.apiKey;
+
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+// ─── TTS Helpers ───────────────────────────────────────────
+const speakText = (text, voiceName, onStart, onEnd) => {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.rate = 1.05;
+  utterance.pitch = 1.0;
+  utterance.volume = 1;
+
+  const voices = window.speechSynthesis.getVoices();
+  if (voiceName) {
+    const selected = voices.find(v => v.name === voiceName);
+    if (selected) utterance.voice = selected;
+  } else {
+    const preferred = voices.find(v => v.name.includes('Google') && v.lang.startsWith('en'))
+      || voices.find(v => v.lang.startsWith('en'));
+    if (preferred) utterance.voice = preferred;
+  }
+
+  utterance.onstart = onStart;
+  utterance.onend = onEnd;
+  utterance.onerror = onEnd;
+  window.speechSynthesis.speak(utterance);
+};
+
+const stopSpeaking = () => {
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+};
+
+// ─── Generate unique ID ────────────────────────────────────
+let msgIdCounter = 0;
+const genId = () => `msg-${Date.now()}-${++msgIdCounter}`;
+
+// ─── Main Component ────────────────────────────────────────
+export default function DebateArena() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { topic: initialTopic, opponent: initialOpponent, voiceName: initialVoice } = location.state || {};
+
+  // ─── State ──────────────────────────────────────────────
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
-  const [activeChatMenu, setActiveChatMenu] = useState(null);
-  const [isChangingPassword, setIsChangingPassword] = useState(false);
-  const [sessionDuration, setSessionDuration] = useState('00:00');
-  const [inputValue, setInputValue] = useState('');
-  const [isListening, setIsListening] = useState(false);
-  const [isGenerating, setIsGenerating] = useState(true);
-  const textareaRef = useRef(null);
+  const [isNewDebateModalOpen, setIsNewDebateModalOpen] = useState(false);
 
+  // User (from localStorage after sign-in)
+  const [user, setUser] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('user')); } catch { return null; }
+  });
+
+  // Chat state
+  const [chats, setChats] = useState([]);
+  const [currentChatId, setCurrentChatId] = useState(null);
+  const [inputValue, setInputValue] = useState('');
+  const [dbDebateId, setDbDebateId] = useState(null); // DB id for current debate
+
+  // Debate setup
+  const [showOpeningSelector, setShowOpeningSelector] = useState(true);
+
+  // Audio
+  const [isListening, setIsListening] = useState(false);
+  const [autoPlayVoice, setAutoPlayVoice] = useState(true);
+  const [currentPlayingId, setCurrentPlayingId] = useState(null);
+  const [voiceName, setVoiceName] = useState(initialVoice || '');
+
+  // API
+  const [isGenerating, setIsGenerating] = useState(false);
+
+  // Timer
+  const [sessionDuration, setSessionDuration] = useState('00:00');
+  const timerStartRef = useRef(null);
+
+  // Refs
+  const recognitionRef = useRef(null);
+  const lastSpokenIndexRef = useRef(-1);
+  const abortControllerRef = useRef(null);
+
+  // ─── Current Chat helpers ───────────────────────────────
+  const currentChat = chats.find(c => c.id === currentChatId);
+  const messages = currentChat?.messages || [];
+  const hasUserInput = messages.some(m => m.role === 'human');
+
+  const updateCurrentChat = useCallback((updater) => {
+    setChats(prev => prev.map(c =>
+      c.id === currentChatId ? (typeof updater === 'function' ? updater(c) : { ...c, ...updater }) : c
+    ));
+  }, [currentChatId]);
+
+  const setMessages = useCallback((msgUpdater) => {
+    updateCurrentChat(c => ({
+      ...c,
+      messages: typeof msgUpdater === 'function' ? msgUpdater(c.messages) : msgUpdater
+    }));
+  }, [updateCurrentChat]);
+
+  // ─── Load debates from DB on mount ──────────────────────
   useEffect(() => {
-    const startTime = Date.now();
+    const loadDebates = async () => {
+      if (!user?.id) return;
+      try {
+        const data = await debateAPI.list(user.id);
+        if (data.success && data.debates?.length > 0) {
+          const dbChats = data.debates.map(d => ({
+            id: `db-${d.id}`,
+            dbId: d.id,
+            title: d.title,
+            topic: d.topic,
+            model: d.model,
+            modelName: d.model_name,
+            messages: [],
+            pinned: d.pinned,
+            createdAt: d.created_at
+          }));
+          setChats(prev => [...prev, ...dbChats]);
+        }
+      } catch (e) { console.error('Failed to load debates:', e); }
+    };
+    loadDebates();
+  }, [user]);
+
+  // ─── Initialize first chat from navigation state ────────
+  useEffect(() => {
+    if (initialTopic && initialOpponent) {
+      const chatId = `chat-${Date.now()}`;
+      const modelName = initialOpponent.split('/').pop().split(':')[0];
+      const title = initialTopic.length > 40 ? initialTopic.substring(0, 40) + '...' : initialTopic;
+
+      const newChat = {
+        id: chatId,
+        title,
+        topic: initialTopic,
+        model: initialOpponent,
+        modelName,
+        messages: [],
+        pinned: false,
+        createdAt: Date.now()
+      };
+
+      setChats(prev => [newChat, ...prev]);
+      setCurrentChatId(chatId);
+      setShowOpeningSelector(true);
+
+      // Save to DB
+      if (user?.id) {
+        debateAPI.create({
+          userId: user.id, title, topic: initialTopic,
+          model: initialOpponent, modelName, voiceName: initialVoice || ''
+        }).then(data => {
+          if (data.success && data.debate) {
+            setChats(prev => prev.map(c =>
+              c.id === chatId ? { ...c, dbId: data.debate.id } : c
+            ));
+            setDbDebateId(data.debate.id);
+          }
+        }).catch(e => console.error('Failed to save debate:', e));
+      }
+    }
+  }, []);
+
+  // ─── Timer ──────────────────────────────────────────────
+  useEffect(() => {
+    if (!currentChatId) return;
+    timerStartRef.current = Date.now();
     const interval = setInterval(() => {
-      const diff = Math.floor((Date.now() - startTime) / 1000);
+      const diff = Math.floor((Date.now() - timerStartRef.current) / 1000);
       const m = Math.floor(diff / 60).toString().padStart(2, '0');
       const s = (diff % 60).toString().padStart(2, '0');
       setSessionDuration(`${m}:${s}`);
     }, 1000);
     return () => clearInterval(interval);
-  }, []);
+  }, [currentChatId]);
 
+  // ─── Keyboard shortcuts ─────────────────────────────────
   useEffect(() => {
     const handleKeyDown = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
@@ -31,7 +198,7 @@ export default function App() {
       }
       if ((e.ctrlKey || e.metaKey) && e.key === 'n') {
         e.preventDefault();
-        // New debate logic here
+        setIsNewDebateModalOpen(true);
       }
       if ((e.ctrlKey || e.metaKey) && e.key === '/') {
         e.preventDefault();
@@ -46,474 +213,682 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
+  // ─── Load voices ────────────────────────────────────────
   useEffect(() => {
-    const handleClickOutside = () => setActiveChatMenu(null);
-    document.addEventListener('click', handleClickOutside);
-    return () => document.removeEventListener('click', handleClickOutside);
+    window.speechSynthesis?.getVoices();
+    window.speechSynthesis?.addEventListener?.('voiceschanged', () => {
+      window.speechSynthesis.getVoices();
+    });
   }, []);
 
-  const handleInput = (e) => {
-    setInputValue(e.target.value);
-    if (textareaRef.current) {
-      textareaRef.current.style.height = 'auto';
-      textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 200)}px`;
+  // ─── Cleanup on unmount ─────────────────────────────────
+  useEffect(() => {
+    return () => {
+      stopSpeaking();
+      if (recognitionRef.current) recognitionRef.current.stop();
+      if (abortControllerRef.current) abortControllerRef.current.abort();
+    };
+  }, []);
+
+  // ─── Auto-speak new AI messages ─────────────────────────
+  useEffect(() => {
+    if (!autoPlayVoice || isGenerating) return;
+    const lastMsg = messages[messages.length - 1];
+    const lastIndex = messages.length - 1;
+    if (
+      lastMsg?.role === 'ai' &&
+      lastMsg.content &&
+      !lastMsg.isGenerating &&
+      lastIndex > lastSpokenIndexRef.current
+    ) {
+      lastSpokenIndexRef.current = lastIndex;
+      speakText(
+        lastMsg.content,
+        voiceName,
+        () => setCurrentPlayingId(lastMsg.id),
+        () => setCurrentPlayingId(null)
+      );
+    }
+  }, [messages, isGenerating, autoPlayVoice, voiceName]);
+
+  // ─── STT ────────────────────────────────────────────────
+  const toggleListening = useCallback(() => {
+    if (!SpeechRecognition) {
+      alert('Speech recognition is not supported in this browser. Please use Chrome.');
+      return;
+    }
+
+    if (isListening) {
+      recognitionRef.current?.stop();
+      setIsListening(false);
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.lang = 'en-US';
+
+    let finalTranscript = inputValue;
+
+    recognition.onresult = (event) => {
+      let interim = '';
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const transcript = event.results[i][0].transcript;
+        if (event.results[i].isFinal) {
+          finalTranscript += (finalTranscript ? ' ' : '') + transcript;
+        } else {
+          interim = transcript;
+        }
+      }
+      setInputValue(finalTranscript + (interim ? ' ' + interim : ''));
+    };
+
+    recognition.onerror = () => setIsListening(false);
+    recognition.onend = () => setIsListening(false);
+
+    recognitionRef.current = recognition;
+    recognition.start();
+    setIsListening(true);
+    stopSpeaking();
+    setCurrentPlayingId(null);
+  }, [isListening, inputValue]);
+
+  // ─── Send message ───────────────────────────────────────
+  const handleSend = useCallback(async () => {
+    const trimmed = inputValue.trim();
+    if (!trimmed || isGenerating || !currentChat) return;
+
+    // Stop listening
+    if (isListening) {
+      recognitionRef.current?.stop();
+      setIsListening(false);
+    }
+    stopSpeaking();
+    setCurrentPlayingId(null);
+
+    const now = new Date();
+    const timestamp = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+
+    const userMsg = {
+      id: genId(),
+      role: 'human',
+      content: trimmed,
+      timestamp
+    };
+
+    const aiPlaceholder = {
+      id: genId(),
+      role: 'ai',
+      model: currentChat.modelName,
+      content: '',
+      timestamp: 'Thinking...',
+      isGenerating: true
+    };
+
+    setMessages(prev => [...prev, userMsg, aiPlaceholder]);
+    setInputValue('');
+    setIsGenerating(true);
+
+    // Save user message to DB
+    saveMessageToDB('human', trimmed, '', timestamp);
+
+    // Build API messages
+    const apiMessages = [
+      {
+        role: 'system',
+        content: `You're in a casual but sharp debate on: "${currentChat.topic}". Reply like a real person would in a verbal debate — keep it short (3-5 sentences max), punchy, and conversational. No essays, no bullet points. Use natural language, challenge the other side directly, and throw in rhetorical questions when it fits. Sound human, not like an AI.`
+      },
+      ...messages.map(m => ({
+        role: m.role === 'human' ? 'user' : 'assistant',
+        content: m.content
+      })),
+      { role: 'user', content: trimmed }
+    ];
+
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
+    try {
+      const response = await fetch(OPENROUTER_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
+          'HTTP-Referer': window.location.origin,
+          'X-Title': 'ThinkRiot Debate'
+        },
+        body: JSON.stringify({
+          model: currentChat.model,
+          messages: apiMessages,
+          stream: true
+        }),
+        signal: controller.signal
+      });
+
+      if (!response.ok) throw new Error(`API error: ${response.status}`);
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let assistantContent = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        const chunk = decoder.decode(value, { stream: true });
+        const lines = chunk.split('\n').filter(l => l.trim());
+
+        for (const line of lines) {
+          const cleanLine = line.startsWith('data: ') ? line.slice(6) : line;
+          if (cleanLine === '[DONE]') continue;
+          try {
+            const parsed = JSON.parse(cleanLine);
+            // OpenRouter format: choices[0].delta.content
+            const content = parsed.choices?.[0]?.delta?.content || parsed.message?.content || '';
+            if (content) {
+              assistantContent += content;
+              setMessages(prev => {
+                const updated = [...prev];
+                updated[updated.length - 1] = {
+                  ...updated[updated.length - 1],
+                  content: assistantContent,
+                  isGenerating: true
+                };
+                return updated;
+              });
+            }
+          } catch (e) {
+            // Skip unparseable chunks
+          }
+        }
+      }
+
+      // Finalize
+      const finalTimestamp = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+      const finalContent = assistantContent || '⚠️ No response received from the model.';
+      setMessages(prev => {
+        const updated = [...prev];
+        updated[updated.length - 1] = {
+          ...updated[updated.length - 1],
+          content: finalContent,
+          timestamp: finalTimestamp,
+          isGenerating: false
+        };
+        return updated;
+      });
+
+      // Save AI message to DB
+      if (assistantContent) saveMessageToDB('ai', assistantContent, currentChat.modelName, finalTimestamp);
+    } catch (error) {
+      if (error.name === 'AbortError') return;
+      setMessages(prev => {
+        const updated = [...prev];
+        updated[updated.length - 1] = {
+          ...updated[updated.length - 1],
+          content: `⚠️ Error: ${error.message}`,
+          timestamp: new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }),
+          isGenerating: false
+        };
+        return updated;
+      });
+    } finally {
+      setIsGenerating(false);
+      abortControllerRef.current = null;
+    }
+  }, [inputValue, isGenerating, currentChat, messages, isListening]);
+
+  // ─── Stop generation ────────────────────────────────────
+  const handleStopGenerating = () => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+    setIsGenerating(false);
+    setMessages(prev => {
+      const updated = [...prev];
+      if (updated.length > 0 && updated[updated.length - 1].isGenerating) {
+        updated[updated.length - 1] = {
+          ...updated[updated.length - 1],
+          isGenerating: false,
+          timestamp: new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true })
+        };
+      }
+      return updated;
+    });
+  };
+
+  // ─── Opening statement ──────────────────────────────────
+  const handleOpeningChoice = async (who) => {
+    setShowOpeningSelector(false);
+    if (who === 'ai' && currentChat) {
+      // AI gives opening statement
+      const aiPlaceholder = {
+        id: genId(),
+        role: 'ai',
+        model: currentChat.modelName,
+        content: '',
+        timestamp: 'Thinking...',
+        isGenerating: true
+      };
+      setMessages([aiPlaceholder]);
+      setIsGenerating(true);
+
+      const apiMessages = [
+        {
+          role: 'system',
+          content: `You're about to start a casual but sharp debate on: "${currentChat.topic}". Give a bold, punchy opening statement — like how a real person would kick off a debate. Keep it short (3-5 sentences), direct, and conversational. No essays. Sound human, be opinionated, and set the tone for a lively back-and-forth.`
+        },
+        { role: 'user', content: `Please give your opening statement on the topic: "${currentChat.topic}"` }
+      ];
+
+      const controller = new AbortController();
+      abortControllerRef.current = controller;
+
+      try {
+        const response = await fetch(OPENROUTER_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
+            'HTTP-Referer': window.location.origin,
+            'X-Title': 'ThinkRiot Debate'
+          },
+          body: JSON.stringify({ model: currentChat.model, messages: apiMessages, stream: true }),
+          signal: controller.signal
+        });
+
+        if (!response.ok) throw new Error(`API error: ${response.status}`);
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let content = '';
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          const chunk = decoder.decode(value, { stream: true });
+          const lines = chunk.split('\n').filter(l => l.trim());
+          for (const line of lines) {
+            const cleanLine = line.startsWith('data: ') ? line.slice(6) : line;
+            if (cleanLine === '[DONE]') continue;
+            try {
+              const parsed = JSON.parse(cleanLine);
+              const c = parsed.choices?.[0]?.delta?.content || parsed.message?.content || '';
+              if (c) {
+                content += c;
+                setMessages([{
+                  ...aiPlaceholder,
+                  content,
+                  isGenerating: true
+                }]);
+              }
+            } catch (e) {}
+          }
+        }
+
+        const ts = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+        const finalContent = content || '⚠️ No response';
+        setMessages([{
+          ...aiPlaceholder,
+          content: finalContent,
+          timestamp: ts,
+          isGenerating: false
+        }]);
+
+        // Save AI opening statement to DB
+        if (content) saveMessageToDB('ai', content, currentChat.modelName, ts);
+      } catch (error) {
+        if (error.name !== 'AbortError') {
+          setMessages([{
+            ...aiPlaceholder,
+            content: `⚠️ Error: ${error.message}`,
+            timestamp: new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }),
+            isGenerating: false
+          }]);
+        }
+      } finally {
+        setIsGenerating(false);
+        abortControllerRef.current = null;
+      }
     }
   };
 
-  const messages = [
-    {
-      id: '1',
-      role: 'human',
-      content: 'Universal Basic Income (UBI) is a necessary evolution of our social safety net in the face of increasing automation. By providing a guaranteed income floor, we empower individuals to pursue education, creative endeavors, and entrepreneurship without the fear of destitution. It simplifies the bureaucracy of welfare and directly addresses income inequality.',
-      timestamp: '10:42 AM'
-    },
-    {
-      id: '2',
+  // ─── Message Actions ────────────────────────────────────
+  const handleCopy = (content) => {
+    navigator.clipboard.writeText(content);
+  };
+
+  const handlePlay = (msg) => {
+    if (currentPlayingId === msg.id) {
+      stopSpeaking();
+      setCurrentPlayingId(null);
+    } else {
+      speakText(
+        msg.content,
+        voiceName,
+        () => setCurrentPlayingId(msg.id),
+        () => setCurrentPlayingId(null)
+      );
+    }
+  };
+
+  const handleEdit = (msg) => {
+    setInputValue(msg.content);
+    // Remove this message and everything after it
+    setMessages(prev => {
+      const idx = prev.findIndex(m => m.id === msg.id);
+      return idx >= 0 ? prev.slice(0, idx) : prev;
+    });
+  };
+
+  const handleRegenerate = async (msg) => {
+    // Remove from this AI message and re-send
+    const idx = messages.findIndex(m => m.id === msg.id);
+    if (idx < 0) return;
+
+    const previousMessages = messages.slice(0, idx);
+    setMessages(previousMessages);
+
+    // Find last user message
+    const lastUserMsg = [...previousMessages].reverse().find(m => m.role === 'human');
+    if (!lastUserMsg || !currentChat) return;
+
+    setIsGenerating(true);
+    const aiPlaceholder = {
+      id: genId(),
       role: 'ai',
-      model: 'GPT-4o',
-      content: 'While UBI addresses safety nets, it risks inflating prices (inflation) as demand rises without a corresponding increase in supply. Furthermore, funding such a massive program would require exorbitant tax increases that could stifle the very entrepreneurship you mention. A targeted approach, like Negative Income Tax, might offer the benefits without the massive fiscal inefficiency of paying those who do not need it.',
-      rebuttal: 'Inflationary risk & Funding inefficiency',
-      timestamp: '10:43 AM'
-    },
-    {
-      id: '3',
-      role: 'human',
-      content: 'Inflation concerns are overstated if funded by redistributing existing inefficient welfare spending and closing tax loopholes rather than printing money. Additionally, the administrative savings from dismantling the current patchwork of means-tested programs would be massive.',
-      timestamp: '10:45 AM'
-    },
-    {
-      id: '4',
-      role: 'ai',
-      model: 'GPT-4o',
-      content: "That's a valid point on administrative savings, but the magnitude of UBI funding...",
+      model: currentChat.modelName,
+      content: '',
       timestamp: 'Thinking...',
       isGenerating: true
+    };
+    setMessages(prev => [...prev, aiPlaceholder]);
+
+    const apiMessages = [
+      {
+        role: 'system',
+        content: `You're in a casual but sharp debate on: "${currentChat.topic}". Reply like a real person — short (3-5 sentences max), punchy, conversational. No essays or bullet points. Sound human, not like an AI.`
+      },
+      ...previousMessages.map(m => ({
+        role: m.role === 'human' ? 'user' : 'assistant',
+        content: m.content
+      }))
+    ];
+
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
+    try {
+      const response = await fetch(OPENROUTER_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
+          'HTTP-Referer': window.location.origin,
+          'X-Title': 'ThinkRiot Debate'
+        },
+        body: JSON.stringify({ model: currentChat.model, messages: apiMessages, stream: true }),
+        signal: controller.signal
+      });
+
+      if (!response.ok) throw new Error(`API error: ${response.status}`);
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let content = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const chunk = decoder.decode(value, { stream: true });
+        const lines = chunk.split('\n').filter(l => l.trim());
+        for (const line of lines) {
+          const cleanLine = line.startsWith('data: ') ? line.slice(6) : line;
+          if (cleanLine === '[DONE]') continue;
+          try {
+            const parsed = JSON.parse(cleanLine);
+            const c = parsed.choices?.[0]?.delta?.content || parsed.message?.content || '';
+            if (c) {
+              content += c;
+              setMessages(prev => {
+                const updated = [...prev];
+                updated[updated.length - 1] = { ...updated[updated.length - 1], content, isGenerating: true };
+                return updated;
+              });
+            }
+          } catch (e) {}
+        }
+      }
+
+      const ts = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+      setMessages(prev => {
+        const updated = [...prev];
+        updated[updated.length - 1] = { ...updated[updated.length - 1], content: content || '⚠️ No response', timestamp: ts, isGenerating: false };
+        return updated;
+      });
+
+      // Save regenerated AI message to DB
+      if (content) saveMessageToDB('ai', content, currentChat?.modelName, ts);
+    } catch (error) {
+      if (error.name !== 'AbortError') {
+        setMessages(prev => {
+          const updated = [...prev];
+          updated[updated.length - 1] = {
+            ...updated[updated.length - 1],
+            content: `⚠️ Error: ${error.message}`,
+            timestamp: new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }),
+            isGenerating: false
+          };
+          return updated;
+        });
+      }
+    } finally {
+      setIsGenerating(false);
+      abortControllerRef.current = null;
     }
-  ];
+  };
 
-  const toggleSidebar = () => setIsSidebarCollapsed(!isSidebarCollapsed);
-  const toggleProfileModal = () => setIsProfileModalOpen(!isProfileModalOpen);
+  // ─── End Debate ─────────────────────────────────────────
+  const handleEndDebate = () => {
+    if (!hasUserInput) return;
+    stopSpeaking();
+    if (recognitionRef.current) recognitionRef.current.stop();
+    if (abortControllerRef.current) abortControllerRef.current.abort();
+    navigate('/debate');
+  };
 
+  // ─── Chat management ───────────────────────────────────
+  const handlePinChat = (chatId) => {
+    const chat = chats.find(c => c.id === chatId);
+    setChats(prev => prev.map(c => c.id === chatId ? { ...c, pinned: !c.pinned } : c));
+    if (chat?.dbId) debateAPI.update(chat.dbId, { pinned: !chat.pinned }).catch(console.error);
+  };
+
+  const handleRenameChat = (chatId, newTitle) => {
+    const chat = chats.find(c => c.id === chatId);
+    setChats(prev => prev.map(c => c.id === chatId ? { ...c, title: newTitle } : c));
+    if (chat?.dbId) debateAPI.update(chat.dbId, { title: newTitle }).catch(console.error);
+  };
+
+  const handleDeleteChat = (chatId) => {
+    const chat = chats.find(c => c.id === chatId);
+    setChats(prev => prev.filter(c => c.id !== chatId));
+    if (currentChatId === chatId) {
+      const remaining = chats.filter(c => c.id !== chatId);
+      setCurrentChatId(remaining.length > 0 ? remaining[0].id : null);
+    }
+    if (chat?.dbId) debateAPI.delete(chat.dbId).catch(console.error);
+  };
+
+  // ─── Load messages when switching to a DB debate ────────
+  const handleSelectChat = async (id) => {
+    setCurrentChatId(id);
+    setShowOpeningSelector(false);
+    const chat = chats.find(c => c.id === id);
+    if (chat?.dbId && chat.messages.length === 0) {
+      try {
+        const data = await debateAPI.get(chat.dbId);
+        if (data.success && data.messages?.length > 0) {
+          const loadedMsgs = data.messages.map((m, i) => ({
+            id: `db-msg-${m.id}`,
+            role: m.role === 'user' ? 'human' : 'ai',
+            content: m.content,
+            model: m.model || '',
+            timestamp: m.timestamp || '',
+            isGenerating: false
+          }));
+          setChats(prev => prev.map(c =>
+            c.id === id ? { ...c, messages: loadedMsgs } : c
+          ));
+        }
+      } catch (e) { console.error('Failed to load messages:', e); }
+    }
+    setDbDebateId(chat?.dbId || null);
+  };
+
+  const handleNewDebateFromModal = async ({ model, voiceName: newVoice, topic }) => {
+    const chatId = `chat-${Date.now()}`;
+    const modelName = model.split('/').pop().split(':')[0];
+    const title = topic.length > 40 ? topic.substring(0, 40) + '...' : topic;
+
+    const newChat = {
+      id: chatId, title, topic, model, modelName,
+      messages: [], pinned: false, createdAt: Date.now()
+    };
+    setChats(prev => [newChat, ...prev]);
+    setCurrentChatId(chatId);
+    setVoiceName(newVoice);
+    setShowOpeningSelector(true);
+    lastSpokenIndexRef.current = -1;
+
+    // Save to DB
+    if (user?.id) {
+      try {
+        const data = await debateAPI.create({
+          userId: user.id, title, topic, model, modelName, voiceName: newVoice || ''
+        });
+        if (data.success && data.debate) {
+          setChats(prev => prev.map(c =>
+            c.id === chatId ? { ...c, dbId: data.debate.id } : c
+          ));
+          setDbDebateId(data.debate.id);
+        }
+      } catch (e) { console.error('Failed to save debate:', e); }
+    }
+  };
+
+  // ─── Helper: save message to DB ─────────────────────────
+  const saveMessageToDB = useCallback((role, content, model, timestamp) => {
+    const chat = chats.find(c => c.id === currentChatId);
+    const dId = chat?.dbId || dbDebateId;
+    if (!dId) return;
+    debateAPI.saveMessage({
+      debateId: dId,
+      role: role === 'human' ? 'user' : 'assistant',
+      content, model: model || '', timestamp: timestamp || ''
+    }).catch(e => console.error('Failed to save message:', e));
+  }, [currentChatId, chats, dbDebateId]);
+
+  // ─── Render ─────────────────────────────────────────────
   return (
     <div className="h-screen flex overflow-hidden antialiased selection:bg-white/20 selection:text-white relative bg-[#050505] text-[#e5e5e5] font-sans">
-      
-      {/* Search Modal Overlay */}
-      {isSearchModalOpen && (
-        <div className="fixed inset-0 z-50 bg-[#050505]/60 backdrop-blur-sm flex items-start justify-center pt-[15vh] transition-all duration-300">
-          <div className="absolute inset-0 cursor-default" onClick={() => setIsSearchModalOpen(false)}></div>
-          <div className="bg-[#0a0a0a]/90 border border-[#1f1f1f] w-full max-w-2xl rounded-3xl overflow-hidden relative shadow-2xl backdrop-blur-md z-10 flex flex-col max-h-[70vh]">
-            <div className="p-4 border-b border-[#1f1f1f] flex items-center gap-3">
-              <span className="material-symbols-outlined text-gray-500 text-[24px]">search</span>
-              <input 
-                autoFocus
-                type="text" 
-                placeholder="Search debates... (Ctrl+K)" 
-                className="w-full bg-transparent border-none text-white text-lg focus:outline-none focus:ring-0 placeholder-gray-600 font-light tracking-wide"
-              />
-              <button className="text-gray-500 hover:text-white transition-colors px-2 py-1 rounded-lg text-xs border border-gray-700 bg-[#111]" onClick={() => setIsSearchModalOpen(false)}>ESC</button>
-            </div>
-            <div className="overflow-y-auto p-2 flex-1 scrollbar-hide">
-              <div className="px-4 py-2 text-[10px] font-bold text-gray-600 uppercase tracking-widest">Recent</div>
-              <button className="w-full text-left px-4 py-3 hover:bg-white/5 rounded-2xl flex items-center gap-3 transition-colors group">
-                <span className="material-symbols-outlined text-gray-500 group-hover:text-white text-[18px]">chat_bubble_outline</span>
-                <span className="text-gray-300 group-hover:text-white text-sm tracking-wide">Universal Basic Income</span>
-              </button>
-              <button className="w-full text-left px-4 py-3 hover:bg-white/5 rounded-2xl flex items-center gap-3 transition-colors group">
-                <span className="material-symbols-outlined text-gray-500 group-hover:text-white text-[18px]">chat_bubble_outline</span>
-                <span className="text-gray-300 group-hover:text-white text-sm tracking-wide">Space Exploration Cost</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <SearchModal
+        isOpen={isSearchModalOpen}
+        onClose={() => setIsSearchModalOpen(false)}
+        chats={chats}
+        onSelectChat={handleSelectChat}
+      />
 
-      {/* Profile Modal Overlay */}
-      {isProfileModalOpen && (
-        <div className="fixed inset-0 z-50 bg-[#050505]/60 backdrop-blur-sm flex items-center justify-center transition-all duration-300">
-          <div className="absolute inset-0 cursor-default" onClick={toggleProfileModal}></div>
-          <div className="bg-[#0a0a0a]/90 border border-[#1f1f1f] w-full max-w-md rounded-3xl p-8 relative shadow-2xl backdrop-blur-md z-10 max-h-[90vh] overflow-y-auto scrollbar-hide">
-            <button 
-              className="absolute top-4 right-4 text-gray-500 hover:text-white cursor-pointer transition-colors"
-              onClick={toggleProfileModal}
-            >
-              <span className="material-symbols-outlined">close</span>
-            </button>
-            <div className="flex flex-col items-center mb-6">
-              <div className="w-20 h-20 rounded-full p-1 border-2 border-white/20 mb-4 relative group cursor-pointer">
-                <img alt="User Profile" className="w-full h-full rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAxiSN0JBYbo2hDD2m7Xjk321NomuDmWPgUAnXc-uydJFtC9F5CUPga-zXgtFJRHcJ6PXnZgthuVDQTkY0R3Tg18OCbdvNZ_7ipxQZFxI8WpB5lBwPNM-SV-DPPQOY7oc2_PdOIa08mBXIklLp-ZooKoqi5szh8c8drACyZD3Cx8D0Ip2hNVzMCEfAl63g4slrbAyrm1KFi2haYN0fLqW5dTPyKLBImHPxeBqZezOa32jDIwaHtMhLOEAZGxNTO3pvoavj4jv4G4ps"/>
-                <div className="absolute inset-0 bg-black/50 rounded-full opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                  <span className="material-symbols-outlined text-white text-sm">camera_alt</span>
-                </div>
-              </div>
-            </div>
-            
-            <div className="space-y-4">
-              <div>
-                <label className="text-[10px] text-gray-500 uppercase tracking-widest ml-1">Display Name</label>
-                <input type="text" defaultValue="Alex Doe" className="w-full bg-[#111] border border-[#2a2a2a] rounded-xl px-4 py-2.5 text-sm text-white mt-1 focus:outline-none focus:border-gray-500 transition-colors" />
-              </div>
-              <div>
-                <label className="text-[10px] text-gray-500 uppercase tracking-widest ml-1">Username</label>
-                <input type="text" defaultValue="@alexdoe" className="w-full bg-[#111] border border-[#2a2a2a] rounded-xl px-4 py-2.5 text-sm text-white mt-1 focus:outline-none focus:border-gray-500 transition-colors" />
-              </div>
-              <div>
-                <label className="text-[10px] text-gray-500 uppercase tracking-widest ml-1">Email ID</label>
-                <input type="email" defaultValue="alex.doe@example.com" className="w-full bg-[#111] border border-[#2a2a2a] rounded-xl px-4 py-2.5 text-sm text-white mt-1 focus:outline-none focus:border-gray-500 transition-colors" />
-              </div>
+      <ProfileModal
+        isOpen={isProfileModalOpen}
+        onClose={() => setIsProfileModalOpen(false)}
+      />
 
-              <div className="grid grid-cols-3 gap-3 mt-6">
-                <div className="bg-[#111] p-3 rounded-2xl border border-[#2a2a2a] text-center">
-                  <div className="text-2xl text-white font-light">42</div>
-                  <div className="text-[9px] text-gray-500 uppercase tracking-wider mt-1">Debates</div>
-                </div>
-                <div className="bg-[#111] p-3 rounded-2xl border border-[#2a2a2a] text-center">
-                  <div className="text-2xl text-white font-light">8.8</div>
-                  <div className="text-[9px] text-gray-500 uppercase tracking-wider mt-1">Avg Score</div>
-                </div>
-                <div className="bg-[#111] p-3 rounded-2xl border border-[#2a2a2a] text-center">
-                  <div className="text-2xl text-white font-light">5</div>
-                  <div className="text-[9px] text-gray-500 uppercase tracking-wider mt-1">Win Streak</div>
-                </div>
-              </div>
+      <NewDebateModal
+        isOpen={isNewDebateModalOpen}
+        onClose={() => setIsNewDebateModalOpen(false)}
+        onStartDebate={handleNewDebateFromModal}
+      />
 
-              {!isChangingPassword ? (
-                <button 
-                  onClick={() => setIsChangingPassword(true)} 
-                  className="w-full py-3 mt-4 bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white rounded-xl border border-gray-700 transition-colors text-sm font-medium flex items-center justify-center gap-2 tracking-wide"
-                >
-                  <span className="material-symbols-outlined text-[18px]">lock_reset</span>
-                  Change Password
-                </button>
-              ) : (
-                <div className="space-y-3 mt-4 p-4 bg-[#111] rounded-2xl border border-[#2a2a2a]">
-                  <input type="password" placeholder="Current Password" className="w-full bg-[#050505] border border-[#1f1f1f] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-gray-500 transition-colors" />
-                  <input type="password" placeholder="New Password" className="w-full bg-[#050505] border border-[#1f1f1f] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-gray-500 transition-colors" />
-                  <input type="password" placeholder="Confirm New Password" className="w-full bg-[#050505] border border-[#1f1f1f] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-gray-500 transition-colors" />
-                </div>
-              )}
+      <Sidebar
+        isSidebarCollapsed={isSidebarCollapsed}
+        onToggleSidebar={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
+        chats={chats}
+        currentChatId={currentChatId}
+        onSelectChat={handleSelectChat}
+        onNewDebate={() => setIsNewDebateModalOpen(true)}
+        onOpenSearch={() => setIsSearchModalOpen(true)}
+        onOpenProfile={() => setIsProfileModalOpen(true)}
+        onPinChat={handlePinChat}
+        onRenameChat={handleRenameChat}
+        onDeleteChat={handleDeleteChat}
+        autoPlayVoice={autoPlayVoice}
+        onToggleAutoPlay={() => {
+          setAutoPlayVoice(!autoPlayVoice);
+          if (autoPlayVoice) { stopSpeaking(); setCurrentPlayingId(null); }
+        }}
+      />
 
-              <div className="flex gap-3 mt-6 pt-4 border-t border-[#1f1f1f]">
-                <button onClick={() => { setIsProfileModalOpen(false); setIsChangingPassword(false); }} className="flex-1 py-2.5 rounded-xl border border-[#2a2a2a] text-gray-400 hover:text-white hover:bg-white/5 transition-colors text-sm font-medium tracking-wide">Cancel</button>
-                <button className="flex-1 py-2.5 rounded-xl bg-white text-black hover:bg-gray-200 transition-colors text-sm font-medium tracking-wide shadow-lg">Save Changes</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Sidebar */}
-      <aside className={`sidebar bg-[#050505] text-gray-400 flex flex-col flex-shrink-0 h-full border-r border-[#1f1f1f] z-20 transition-all duration-300 ease-in-out relative ${isSidebarCollapsed ? 'w-20' : 'w-72'}`}>
-        {/* Double-click resize handle */}
-        <div 
-          className="absolute right-0 top-0 bottom-0 w-2 cursor-col-resize hover:bg-white/5 transition-colors z-50" 
-          onDoubleClick={toggleSidebar} 
-          title="Double-click to toggle sidebar"
-        ></div>
-        <div className="p-6 pb-2 flex flex-col h-full">
-          <div className={`flex items-center mb-8 text-white font-medium text-lg tracking-tight h-8 ${isSidebarCollapsed ? 'justify-center' : 'justify-between'}`}>
-            <div className="flex items-center gap-3 overflow-hidden">
-              <span className="material-symbols-outlined text-white fill-1 text-[24px] flex-shrink-0">psychology</span>
-              {!isSidebarCollapsed && <span className="sidebar-logo-text whitespace-nowrap opacity-100 transition-opacity duration-300 tracking-wide font-bold">ThinkRiot</span>}
-            </div>
-            {!isSidebarCollapsed && (
-              <button className="cursor-pointer text-gray-500 hover:text-white transition-colors p-1 rounded-xl hover:bg-white/5" onClick={toggleSidebar}>
-                <span className="material-symbols-outlined text-[20px]">menu_open</span>
-              </button>
-            )}
-          </div>
-          
-          {isSidebarCollapsed && (
-             <button className="cursor-pointer text-gray-500 hover:text-white transition-colors p-1 rounded-xl hover:bg-white/5 mx-auto mb-8" onClick={toggleSidebar}>
-                <span className="material-symbols-outlined text-[20px]">menu</span>
-             </button>
-          )}
-
-          <button className={`sidebar-full-btn w-full bg-white/5 hover:bg-white/10 text-white rounded-2xl flex items-center justify-center transition-all duration-300 font-medium border border-white/10 hover:border-white/20 group mb-4 shadow-[0_0_15px_rgba(255,255,255,0.03)] hover:shadow-[0_0_20px_rgba(255,255,255,0.08)] whitespace-nowrap overflow-hidden ${isSidebarCollapsed ? 'p-3' : 'py-3 gap-2'}`}>
-            <span className="material-symbols-outlined group-hover:rotate-90 transition-transform text-[20px] flex-shrink-0">add</span>
-            {!isSidebarCollapsed && <span className="tracking-wide">New Debate</span>}
-          </button>
-
-          <button 
-            onClick={() => setIsSearchModalOpen(true)}
-            className={`w-full bg-transparent hover:bg-white/5 text-gray-400 hover:text-white rounded-2xl flex items-center transition-colors border border-[#1f1f1f] hover:border-gray-700 mb-6 ${isSidebarCollapsed ? 'justify-center p-2.5' : 'px-4 py-2.5 gap-3'}`}
-          >
-            <span className="material-symbols-outlined text-[18px]">search</span>
-            {!isSidebarCollapsed && <span className="text-sm font-light tracking-wide flex-1 text-left">Search Debates</span>}
-            {!isSidebarCollapsed && <span className="text-[10px] font-mono border border-gray-700 bg-[#111] px-1.5 py-0.5 rounded text-gray-500">Ctrl+K</span>}
-          </button>
-
-          <div className="flex-1 overflow-y-auto -mx-4 px-4 space-y-1 py-2 scrollbar-hide">
-            {!isSidebarCollapsed && <div className="sidebar-text px-2 py-2 text-[10px] font-bold text-gray-600 uppercase tracking-widest whitespace-nowrap">Today</div>}
-            
-            <div className={`relative group sidebar-item-container flex ${isSidebarCollapsed ? 'justify-center py-2' : ''}`}>
-              <div className={`w-full text-left ${isSidebarCollapsed ? 'rounded-full aspect-square justify-center p-0 w-10 h-10 mx-auto' : 'rounded-2xl px-3 py-2.5 gap-3'} hover:bg-white/5 flex items-center transition-colors text-white border border-white/20 bg-white/5 sidebar-full-btn cursor-pointer`}>
-                <span className={`material-symbols-outlined text-[18px] text-white sidebar-item-icon ${isSidebarCollapsed ? 'm-0' : ''}`}>chat_bubble</span>
-                {!isSidebarCollapsed && (
-                  <>
-                    <div className="sidebar-text flex-1 truncate text-sm font-light tracking-wide">Universal Basic Income</div>
-                    <div className="sidebar-text flex items-center relative" onClick={(e) => e.stopPropagation()}>
-                      <button 
-                        onClick={() => setActiveChatMenu(activeChatMenu === 'chat1' ? null : 'chat1')} 
-                        className="p-1 text-gray-500 hover:text-white transition-colors flex items-center justify-center rounded-full hover:bg-white/10"
-                      >
-                        <span className="material-symbols-outlined text-[16px]">more_vert</span>
-                      </button>
-                      {activeChatMenu === 'chat1' && (
-                        <div className="absolute right-0 top-full mt-1 w-32 bg-[#111] border border-[#2a2a2a] rounded-xl shadow-lg z-50 py-1 overflow-hidden">
-                          <button onClick={(e) => { e.stopPropagation(); setActiveChatMenu(null); }} className="w-full text-left px-3 py-1.5 text-xs text-gray-300 hover:bg-white/5 hover:text-white transition-colors">Pin</button>
-                          <button onClick={(e) => { e.stopPropagation(); setActiveChatMenu(null); }} className="w-full text-left px-3 py-1.5 text-xs text-gray-300 hover:bg-white/5 hover:text-white transition-colors">Rename</button>
-                          <button onClick={(e) => { e.stopPropagation(); setActiveChatMenu(null); }} className="w-full text-left px-3 py-1.5 text-xs text-red-400 hover:bg-red-500/10 transition-colors">Delete</button>
-                        </div>
-                      )}
-                    </div>
-                  </>
-                )}
-              </div>
-            </div>
-
-            <div className={`relative group sidebar-item-container flex ${isSidebarCollapsed ? 'justify-center py-2' : ''}`}>
-              <div className={`w-full text-left ${isSidebarCollapsed ? 'rounded-full aspect-square justify-center p-0 w-10 h-10 mx-auto' : 'rounded-2xl px-3 py-2.5 gap-3'} hover:bg-white/5 flex items-center transition-colors border border-transparent hover:border-gray-700 sidebar-full-btn cursor-pointer`}>
-                <span className={`material-symbols-outlined text-[18px] text-gray-600 sidebar-item-icon ${isSidebarCollapsed ? 'm-0' : ''}`}>chat_bubble_outline</span>
-                {!isSidebarCollapsed && (
-                  <>
-                    <div className="sidebar-text flex-1 truncate text-sm font-light text-gray-400 group-hover:text-gray-200 tracking-wide">Space Exploration Cost</div>
-                    <div className="sidebar-text flex items-center relative opacity-0 group-hover:opacity-100 transition-opacity" onClick={(e) => e.stopPropagation()}>
-                      <button 
-                        onClick={() => setActiveChatMenu(activeChatMenu === 'chat2' ? null : 'chat2')} 
-                        className="p-1 text-gray-500 hover:text-white transition-colors flex items-center justify-center rounded-full hover:bg-white/10"
-                      >
-                        <span className="material-symbols-outlined text-[16px]">more_vert</span>
-                      </button>
-                      {activeChatMenu === 'chat2' && (
-                        <div className="absolute right-0 top-full mt-1 w-32 bg-[#111] border border-[#2a2a2a] rounded-xl shadow-lg z-50 py-1 overflow-hidden">
-                          <button onClick={(e) => { e.stopPropagation(); setActiveChatMenu(null); }} className="w-full text-left px-3 py-1.5 text-xs text-gray-300 hover:bg-white/5 hover:text-white transition-colors">Pin</button>
-                          <button onClick={(e) => { e.stopPropagation(); setActiveChatMenu(null); }} className="w-full text-left px-3 py-1.5 text-xs text-gray-300 hover:bg-white/5 hover:text-white transition-colors">Rename</button>
-                          <button onClick={(e) => { e.stopPropagation(); setActiveChatMenu(null); }} className="w-full text-left px-3 py-1.5 text-xs text-red-400 hover:bg-red-500/10 transition-colors">Delete</button>
-                        </div>
-                      )}
-                    </div>
-                  </>
-                )}
-              </div>
-            </div>
-
-            {!isSidebarCollapsed && <div className="sidebar-text px-2 py-2 mt-6 text-[10px] font-bold text-gray-600 uppercase tracking-widest whitespace-nowrap">Yesterday</div>}
-            
-            <div className={`relative group sidebar-item-container flex ${isSidebarCollapsed ? 'justify-center py-2' : ''}`}>
-              <div className={`w-full text-left ${isSidebarCollapsed ? 'rounded-full aspect-square justify-center p-0 w-10 h-10 mx-auto' : 'rounded-2xl px-3 py-2.5 gap-3'} hover:bg-white/5 flex items-center transition-colors border border-transparent hover:border-gray-700 sidebar-full-btn cursor-pointer`}>
-                <span className={`material-symbols-outlined text-[18px] text-gray-600 sidebar-item-icon ${isSidebarCollapsed ? 'm-0' : ''}`}>chat_bubble_outline</span>
-                {!isSidebarCollapsed && (
-                  <>
-                    <div className="sidebar-text flex-1 truncate text-sm font-light text-gray-400 group-hover:text-gray-200 tracking-wide">AI Ethics Regulation</div>
-                    <div className="sidebar-text flex items-center relative opacity-0 group-hover:opacity-100 transition-opacity" onClick={(e) => e.stopPropagation()}>
-                      <button 
-                        onClick={() => setActiveChatMenu(activeChatMenu === 'chat3' ? null : 'chat3')} 
-                        className="p-1 text-gray-500 hover:text-white transition-colors flex items-center justify-center rounded-full hover:bg-white/10"
-                      >
-                        <span className="material-symbols-outlined text-[16px]">more_vert</span>
-                      </button>
-                      {activeChatMenu === 'chat3' && (
-                        <div className="absolute right-0 top-full mt-1 w-32 bg-[#111] border border-[#2a2a2a] rounded-xl shadow-lg z-50 py-1 overflow-hidden">
-                          <button onClick={(e) => { e.stopPropagation(); setActiveChatMenu(null); }} className="w-full text-left px-3 py-1.5 text-xs text-gray-300 hover:bg-white/5 hover:text-white transition-colors">Pin</button>
-                          <button onClick={(e) => { e.stopPropagation(); setActiveChatMenu(null); }} className="w-full text-left px-3 py-1.5 text-xs text-gray-300 hover:bg-white/5 hover:text-white transition-colors">Rename</button>
-                          <button onClick={(e) => { e.stopPropagation(); setActiveChatMenu(null); }} className="w-full text-left px-3 py-1.5 text-xs text-red-400 hover:bg-red-500/10 transition-colors">Delete</button>
-                        </div>
-                      )}
-                    </div>
-                  </>
-                )}
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-auto pt-4 border-t border-[#1f1f1f] space-y-4">
-            {!isSidebarCollapsed && (
-              <div className="voice-toggle-wrapper flex items-center justify-between group pt-2">
-                <label className="text-[10px] text-gray-500 font-semibold uppercase tracking-wider cursor-pointer">Auto-play AI Voice</label>
-                <div className="relative inline-block w-8 mr-2 align-middle select-none transition duration-200 ease-in">
-                  <input defaultChecked className="toggle-checkbox absolute block w-4 h-4 rounded-full bg-white border-4 border-gray-700 appearance-none cursor-pointer peer checked:right-0 checked:border-white right-4" id="voice-toggle" name="voice-toggle" type="checkbox"/>
-                  <label className="toggle-label block overflow-hidden h-4 rounded-full bg-gray-800 cursor-pointer peer-checked:bg-white/20" htmlFor="voice-toggle"></label>
-                </div>
-              </div>
-            )}
-
-            <button 
-              className={`user-profile-wrapper flex items-center w-full hover:bg-white/5 transition-colors group mt-2 sidebar-full-btn cursor-pointer ${isSidebarCollapsed ? 'justify-center p-0 rounded-full aspect-square w-10 h-10 mx-auto' : 'rounded-2xl px-3 py-2.5 gap-3'}`}
-              onClick={toggleProfileModal}
-            >
-              <img alt="User" className="w-7 h-7 rounded-full opacity-80 group-hover:opacity-100 ring-1 ring-gray-700 flex-shrink-0" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAxiSN0JBYbo2hDD2m7Xjk321NomuDmWPgUAnXc-uydJFtC9F5CUPga-zXgtFJRHcJ6PXnZgthuVDQTkY0R3Tg18OCbdvNZ_7ipxQZFxI8WpB5lBwPNM-SV-DPPQOY7oc2_PdOIa08mBXIklLp-ZooKoqi5szh8c8drACyZD3Cx8D0Ip2hNVzMCEfAl63g4slrbAyrm1KFi2haYN0fLqW5dTPyKLBImHPxeBqZezOa32jDIwaHtMhLOEAZGxNTO3pvoavj4jv4G4ps"/>
-              {!isSidebarCollapsed && (
-                <>
-                  <div className="flex-1 text-left overflow-hidden">
-                    <div className="text-xs font-medium text-gray-300 group-hover:text-white truncate tracking-wide">Alex Doe</div>
-                  </div>
-                  <span className="material-symbols-outlined text-gray-600 group-hover:text-gray-400 text-[18px] group-hover:rotate-90 transition-transform duration-300">settings</span>
-                </>
-              )}
-            </button>
-          </div>
-        </div>
-      </aside>
-
-      {/* Main Content */}
       <main className="flex-1 flex flex-col h-full relative bg-[#050505] transition-all duration-300">
-        <header className="h-16 border-b border-[#1f1f1f] flex items-center justify-between px-8 bg-[#050505]/80 backdrop-blur-md z-10 sticky top-0">
-          <div className="flex items-center gap-4">
-            <h2 className="font-light text-lg text-white tracking-wide">Universal Basic Income</h2>
-            <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-[#111] border border-[#2a2a2a]">
-              <div className="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></div>
-              <span className="text-[10px] text-gray-400 tracking-wider font-mono">{sessionDuration}</span>
-            </div>
-          </div>
-          <button className="px-4 py-1.5 rounded-full border border-red-500/30 text-red-400 hover:bg-red-500/10 transition-colors text-xs font-medium tracking-wide">
-            End Debate
-          </button>
-        </header>
+        <Header
+          topic={currentChat?.topic}
+          sessionDuration={sessionDuration}
+          canEndDebate={hasUserInput}
+          onEndDebate={handleEndDebate}
+        />
 
-        <div className="flex-1 overflow-y-auto p-8 space-y-8 pb-48 scroll-smooth scrollbar-hide" id="chat-container">
-          {messages.map((msg) => (
-            <div key={msg.id} className={`flex flex-col w-full group ${msg.role === 'human' ? 'items-end' : 'items-start'}`}>
-              <div className={`flex gap-6 max-w-[85%] p-6 rounded-3xl border transition-all ${msg.role === 'human' ? 'bg-[#111] border-[#2a2a2a] shadow-sm flex-row-reverse' : 'bg-transparent border-[#1f1f1f]'}`}>
-                <div className="flex-shrink-0 mt-1">
-                  {msg.role === 'human' ? (
-                    <img className="w-8 h-8 rounded-full border border-gray-700 opacity-80" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAxeRISivS3hBrcwDkPwIxLP5kro0X3E9qhNhf8wIN67CyFlauoaV6xW0v9i_HkWBmDWnny0_cTB5phBkMdETTJH9_QH6VFiZLTUeHHCio106itA-G6EiWMw01odJfvfRFosjH3Um6TmCJq-ZGJN135JobP-gkxIm257dK_Wy_yaTptT_C_wC2XhbarVxqOCh-Rzc_-8PF_DpVDVmfItdy1pLOHsKVbBzvYnaOPL5ITdQ5s-fS50Um-AgQlcn9_6D8SMIK17q6vTw0" alt="Human" />
-                  ) : (
-                    <div className="w-8 h-8 rounded-full bg-[#111] border border-gray-700 flex items-center justify-center text-gray-400 relative">
-                      <span className="material-symbols-outlined text-[16px] fill-1 text-white relative z-10">smart_toy</span>
-                      {msg.isGenerating && <div className="absolute inset-0 bg-white/10 rounded-full animate-pulse"></div>}
-                    </div>
-                  )}
-                </div>
-                
-                <div className="flex-1 min-w-0">
-                  <div className={`flex items-center gap-3 mb-3 ${msg.role === 'human' ? 'justify-end' : 'justify-start'}`}>
-                    {msg.role === 'human' ? (
-                      <>
-                        <span className="text-[10px] tracking-wider text-gray-600">{msg.timestamp}</span>
-                        <span className="text-xs font-medium uppercase tracking-wide text-white">Human Argument</span>
-                      </>
-                    ) : (
-                      <>
-                        <span className="text-xs font-medium uppercase tracking-wide flex items-center gap-2 text-gray-300">
-                          AI Counterargument
-                          {msg.model && (
-                            <span className="bg-white/10 text-gray-300 text-[9px] px-2 py-0.5 rounded-full border border-white/20 tracking-wider">
-                              {msg.model}
-                            </span>
-                          )}
-                        </span>
-                        <span className={`text-[10px] tracking-wider ${msg.isGenerating ? 'text-gray-500 animate-pulse' : 'text-gray-600'}`}>
-                          {msg.timestamp}
-                        </span>
-                      </>
-                    )}
-                  </div>
-                  
-                  <div className={`text-gray-300 leading-relaxed font-light text-[15px] tracking-wide ${msg.isGenerating ? 'w-fit pt-2' : ''}`}>
-                    {msg.isGenerating ? (
-                      <>
-                        <div className="flex items-end gap-1 mb-3 h-6">
-                          <div className="w-1 waveform-bar" style={{ animationDelay: '0s' }}></div>
-                          <div className="w-1 waveform-bar" style={{ animationDelay: '0.1s', height: '12px' }}></div>
-                          <div className="w-1 waveform-bar" style={{ animationDelay: '0.2s', height: '8px' }}></div>
-                          <div className="w-1 waveform-bar" style={{ animationDelay: '0.3s' }}></div>
-                          <div className="w-1 waveform-bar" style={{ animationDelay: '0.4s', height: '14px' }}></div>
-                          <div className="w-1 waveform-bar" style={{ animationDelay: '0.5s' }}></div>
-                          <span className="text-[10px] text-gray-400 tracking-wider ml-2 self-center">Live Speaking...</span>
-                        </div>
-                        <p className="text-gray-400 text-sm font-light tracking-wide">{msg.content}</p>
-                      </>
-                    ) : (
-                      <>
-                        <p className={msg.rebuttal ? 'mb-4' : ''}>{msg.content}</p>
-                        {msg.rebuttal && (
-                          <div className="text-xs text-gray-400 border-t border-white/10 pt-3 mt-3 inline-block">
-                            <span className="text-gray-500 mr-1">&gt;</span> Rebuttal: {msg.rebuttal}
-                          </div>
-                        )}
-                      </>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              {!msg.isGenerating && (
-                <div className={`flex items-center gap-2 mt-1 opacity-0 group-hover:opacity-100 transition-opacity ${msg.role === 'human' ? 'mr-3' : 'ml-3'}`}>
-                  {msg.role === 'ai' && (
-                    <>
-                      <button className="flex items-center gap-1 px-2 py-1 rounded-full bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-colors border border-white/5" title="Play Voice">
-                        <span className="material-symbols-outlined text-[12px] fill-1">play_arrow</span>
-                        <span className="text-[9px] tracking-wider">01:12</span>
-                      </button>
-                      <div className="flex items-center gap-1">
-                        <button className="text-[9px] tracking-wider text-gray-500 hover:text-gray-300 px-1">1x</button>
-                      </div>
-                      <div className="h-3 w-[1px] bg-gray-800 mx-1"></div>
-                      <button className="text-gray-500 hover:text-white transition-colors" title="Regenerate"><span className="material-symbols-outlined text-[12px]">refresh</span></button>
-                    </>
-                  )}
-                  {msg.role === 'human' && (
-                     <button className="text-gray-500 hover:text-white transition-colors" title="Edit"><span className="material-symbols-outlined text-[12px]">edit</span></button>
-                  )}
-                  <button className="text-gray-500 hover:text-white transition-colors" title="Copy"><span className="material-symbols-outlined text-[12px]">content_copy</span></button>
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-
-        {/* Input Area */}
-        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-[#050505] via-[#050505] to-transparent pt-20 pb-3 px-8 z-20">
-          <div className="max-w-4xl mx-auto relative group">
-            <div className="relative bg-[#0a0a0a] border border-[#1f1f1f] rounded-[2rem] shadow-2xl focus-within:border-gray-500 transition-colors flex flex-col">
-              <textarea 
-                ref={textareaRef}
-                className="w-full bg-transparent border-none rounded-t-[2rem] py-5 pl-6 pr-16 text-gray-200 placeholder-gray-600 focus:ring-0 resize-none max-h-[200px] min-h-[56px] scrollbar-hide text-sm font-light leading-relaxed tracking-wide font-[inherit] outline-none" 
-                placeholder="Present your argument here..." 
-                rows={1}
-                value={inputValue}
-                onChange={handleInput}
-              ></textarea>
-              
-              <div className="px-4 pb-4 pt-1 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <button 
-                    className={`p-2.5 rounded-full transition-all flex items-center gap-2 px-4 group/voice ${isListening ? 'text-red-400 bg-red-500/10 border border-red-500/20 listening-pulse-red' : 'text-gray-500 hover:text-white hover:bg-white/5'}`}
-                    title={isListening ? "Voice Input Active" : "Start Voice Input"}
-                    onClick={() => setIsListening(!isListening)}
-                  >
-                    <span className="material-symbols-outlined text-[20px] fill-1">mic</span>
-                    {isListening && <span className="text-[10px] font-bold uppercase tracking-wider hidden group-hover/voice:inline-block">Listening</span>}
-                  </button>
-                </div>
-                
-                <div className="flex items-center gap-2">
-                  {isGenerating && (
-                    <button 
-                      className="flex items-center gap-2 px-5 py-2.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-full border border-red-500/20 transition-colors" 
-                      title="Stop Generation"
-                      onClick={() => setIsGenerating(false)}
-                    >
-                      <span className="material-symbols-outlined text-[18px]">stop</span>
-                      <span className="text-xs font-medium tracking-wide">Stop</span>
-                    </button>
-                  )}
-                  <button 
-                    className="p-2.5 bg-white hover:bg-gray-200 text-black rounded-full transition-colors shadow-lg flex items-center justify-center w-11 h-11 disabled:opacity-50 disabled:cursor-not-allowed"
-                    disabled={!inputValue.trim() && !isGenerating}
-                  >
-                    <span className="material-symbols-outlined text-[20px]">arrow_upward</span>
-                  </button>
-                </div>
+        {/* Opening Statement Selector */}
+        {showOpeningSelector && currentChat && messages.length === 0 && (
+          <div className="flex-1 flex items-center justify-center">
+            <div className="text-center">
+              <h3 className="text-2xl font-light text-white tracking-wide mb-2">Who gives the opening statement?</h3>
+              <p className="text-gray-500 text-sm mb-8 max-w-md mx-auto">Choose who will start the debate with the first argument</p>
+              <div className="flex gap-4 justify-center">
+                <button
+                  onClick={() => handleOpeningChoice('user')}
+                  className="group px-8 py-4 bg-[#111] border border-[#2a2a2a] rounded-2xl hover:border-white/30 hover:bg-white/5 transition-all hover:-translate-y-1"
+                >
+                  <span className="material-symbols-outlined text-[32px] text-gray-400 group-hover:text-white mb-2 block">person</span>
+                  <div className="text-white font-medium mb-1">I'll Start</div>
+                  <div className="text-gray-500 text-xs">Give your opening argument</div>
+                </button>
+                <button
+                  onClick={() => handleOpeningChoice('ai')}
+                  className="group px-8 py-4 bg-[#111] border border-[#2a2a2a] rounded-2xl hover:border-white/30 hover:bg-white/5 transition-all hover:-translate-y-1"
+                >
+                  <span className="material-symbols-outlined text-[32px] text-gray-400 group-hover:text-white mb-2 block fill-1">smart_toy</span>
+                  <div className="text-white font-medium mb-1">AI Starts</div>
+                  <div className="text-gray-500 text-xs">Let {currentChat.modelName} open</div>
+                </button>
               </div>
             </div>
-            
-            <div className="text-center mt-3 text-[10px] text-gray-600 flex justify-center gap-4 tracking-wide">
-              <span>ThinkRiot AI may produce inaccurate information.</span>
-              <button className="hover:text-gray-400 transition-colors underline decoration-gray-700">View Rules</button>
-            </div>
           </div>
-        </div>
+        )}
+
+        {/* Chat Area — show when not in opening selector */}
+        {(!showOpeningSelector || messages.length > 0) && (
+          <ChatArea
+            messages={messages}
+            onEdit={handleEdit}
+            onCopy={handleCopy}
+            onPlay={handlePlay}
+            onRegenerate={handleRegenerate}
+            currentPlayingId={currentPlayingId}
+          />
+        )}
+
+        {(!showOpeningSelector || messages.length > 0) && (
+          <InputBar
+            inputValue={inputValue}
+            onInputChange={setInputValue}
+            onSend={handleSend}
+            isListening={isListening}
+            onToggleListening={toggleListening}
+            isGenerating={isGenerating}
+            onStopGenerating={handleStopGenerating}
+            disabled={isGenerating}
+          />
+        )}
       </main>
     </div>
   );
