@@ -1,77 +1,156 @@
 import React from 'react';
-import { Brain, Swords, FlaskConical, Scale, BookOpen, Lightbulb, Lock } from 'lucide-react';
+import { Lock } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 const opponents = [
     {
-        id: 'online',
-        name: 'Online',
+        provider: 'StepFun',
+        id: 'stepfun/step-3.5-flash:free',
+        name: 'Step 3.5 Flash',
     },
     {
-        id: 'DeepSeek',
-        name: 'DeepSeek v3.2',
+        provider: 'Arcee AI',
+        id: 'arcee-ai/trinity-large-preview:free',
+        name: 'Trinity Large Preview',
     },
     {
-        id: 'Gemini',
-        name: 'Gemini 2.5 Flash Lite',
+        provider: 'Arcee AI',
+        id: 'arcee-ai/trinity-mini:free',
+        name: 'Trinity Mini',
     },
     {
-        id: 'ChatGPT',
-        name: 'ChatGPT 4o',
-        requiresLogin: true,
+        provider: 'Z.ai',
+        id: 'z-ai/glm-4.5-air:free',
+        name: 'GLM 4.5 Air',
     },
     {
-        id: 'Grok',
-        name: 'Grok 4',
-        requiresLogin: true,
+        provider: 'NVIDIA',
+        id: 'nvidia/nemotron-3-nano-30b-a3b:free',
+        name: 'Nemotron 3 Nano 30B A3B',
     },
     {
-        id: 'Claude',
-        name: 'Claude 4.5 Opus',
-        requiresLogin: true,
-    }
+        provider: 'NVIDIA',
+        id: 'nvidia/nemotron-nano-12b-v2-vl:free',
+        name: 'Nemotron Nano 12B V2 VL',
+    },
+    {
+        provider: 'Qwen',
+        id: 'qwen/qwen3-vl-235b-a22b-thinking',
+        name: 'Qwen3 VL 235B Thinking',
+    },
+    {
+        provider: 'Qwen',
+        id: 'qwen/qwen3-next-80b-a3b-instruct:free',
+        name: 'Qwen3 Next 80B Instruct',
+    },
+    {
+        provider: 'OpenAI',
+        id: 'openai/gpt-oss-120b',
+        name: 'GPT-OSS 120B',
+    },
+    {
+        provider: 'OpenAI',
+        id: 'openai/gpt-oss-20b:free',
+        name: 'GPT-OSS 20B',
+    },
+    {
+        provider: 'Meta',
+        id: 'meta-llama/llama-3.3-70b-instruct:free',
+        name: 'Llama 3.3 70B Instruct',
+    },
+    {
+        provider: 'Meta',
+        id: 'meta-llama/llama-3.2-3b-instruct:free',
+        name: 'Llama 3.2 3B Instruct',
+    },
+    {
+        provider: 'LiquidAI',
+        id: 'liquid/lfm-2.5-1.2b-thinking:free',
+        name: 'LFM 2.5 1.2B Thinking',
+    },
+    {
+        provider: 'LiquidAI',
+        id: 'liquid/lfm-2.5-1.2b-instruct:free',
+        name: 'LFM 2.5 1.2B Instruct',
+    },
+    {
+        provider: 'Google',
+        id: 'google/gemma-3-27b-it:free',
+        name: 'Gemma 3 27B',
+    },
+    {
+        provider: 'Google',
+        id: 'google/gemma-3-12b-it:free',
+        name: 'Gemma 3 12B',
+    },
+    {
+        provider: 'Mistral',
+        id: 'mistralai/mistral-small-3.1-24b-instruct:free',
+        name: 'Mistral Small 3.1 24B',
+    },
+    {
+        provider: 'Venice / Dolphin',
+        id: 'cognitivecomputations/dolphin-mistral-24b-venice-edition:free',
+        name: 'Dolphin Mistral 24B Venice',
+    },
+    {
+        provider: 'Nous Research',
+        id: 'nousresearch/hermes-3-llama-3.1-405b:free',
+        name: 'Hermes 3 405B Instruct',
+    },
 ];
+
+const providerColors = {
+    'StepFun': 'from-sky-600/20 to-blue-600/10 border-sky-500/30',
+    'Arcee AI': 'from-violet-600/20 to-purple-600/10 border-violet-500/30',
+    'Z.ai': 'from-teal-600/20 to-cyan-600/10 border-teal-500/30',
+    'NVIDIA': 'from-green-600/20 to-emerald-600/10 border-green-500/30',
+    'Qwen': 'from-blue-600/20 to-indigo-600/10 border-blue-500/30',
+    'OpenAI': 'from-gray-500/20 to-neutral-600/10 border-gray-400/30',
+    'Meta': 'from-blue-500/20 to-sky-600/10 border-blue-400/30',
+    'LiquidAI': 'from-amber-600/20 to-orange-600/10 border-amber-500/30',
+    'Google': 'from-red-500/20 to-yellow-500/10 border-red-400/30',
+    'Mistral': 'from-orange-600/20 to-red-600/10 border-orange-500/30',
+    'Venice / Dolphin': 'from-pink-600/20 to-fuchsia-600/10 border-pink-500/30',
+    'Nous Research': 'from-emerald-600/20 to-green-600/10 border-emerald-500/30',
+};
 
 const Opponent = ({ selectedOpponent, onSelectOpponent, isLoggedIn = false }) => {
     return (
         <section className="c-space py-10 scroll-m-0">
-            <div className="max-w-4xl mx-auto">
+            <div className="max-w-5xl mx-auto">
                 <div className="text-center mb-10">
                     <h2 className="text-heading text-white mb-3">Choose Your Opponent</h2>
                     <p className="subtext max-w-2xl mx-auto">
-                        Select the AI persona that best fits the type of debate you want to have. Each persona has a unique argumentative style.
+                        Select the AI model that best fits the type of debate you want to have. Each model has unique strengths and capabilities.
                     </p>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {opponents.map((opponent, index) => {
                         const isSelected = selectedOpponent === opponent.id;
-                        const isLocked = !isLoggedIn && opponent.requiresLogin;
+                        const colorClass = providerColors[opponent.provider] || 'from-gray-600/20 to-neutral-600/10 border-gray-500/30';
                         return (
                             <motion.div
                                 key={opponent.id}
                                 initial={{ opacity: 0, y: 20 }}
                                 animate={{ opacity: 1, y: 0 }}
-                                transition={{ duration: 0.4, delay: index * 0.1 }}
-                                onClick={() => !isLocked && onSelectOpponent(opponent.id)}
-                                className={`relative p-6 rounded-2xl transition-all duration-300 border backdrop-blur-sm bg-gradient-to-b ${opponent.colorClass || ''} ${isLocked
-                                        ? 'cursor-not-allowed opacity-60 border-gray-700'
-                                        : isSelected
-                                            ? 'cursor-pointer ring-2 ring-white scale-[1.02] shadow-[0_0_30px_rgba(255,255,255,0.1)]'
-                                            : 'cursor-pointer hover:-translate-y-1'
+                                transition={{ duration: 0.3, delay: index * 0.04 }}
+                                onClick={() => onSelectOpponent(opponent.id)}
+                                className={`relative p-5 rounded-2xl transition-all duration-300 border backdrop-blur-sm bg-gradient-to-b cursor-pointer ${colorClass} ${isSelected
+                                        ? 'ring-2 ring-white scale-[1.02] shadow-[0_0_30px_rgba(255,255,255,0.1)]'
+                                        : 'hover:-translate-y-1'
                                     }`}
                             >
-                                {isLocked ? (
-                                    <div className="absolute top-4 right-4 group">
-                                        <Lock className="w-5 h-5 text-gray-500" />
-                                    </div>
-                                ) : isSelected ? (
+                                {isSelected && (
                                     <div className="absolute top-4 right-4 w-3 h-3 rounded-full bg-[#152dae] animate-pulse" />
-                                ) : null}
-                                <h3 className="text-xl font-bold text-white mb-2">{opponent.name}</h3>
-                                {isLocked && (
-                                    <p className="text-xs text-gray-400 mt-2">Requires Login</p>
                                 )}
+                                <div className="flex items-center gap-2 mb-1.5">
+                                    <span className="text-[10px] font-bold uppercase tracking-widest text-white/50 bg-white/5 px-2 py-0.5 rounded-full border border-white/10">
+                                        {opponent.provider}
+                                    </span>
+                                </div>
+                                <h3 className="text-lg font-bold text-white">{opponent.name}</h3>
                             </motion.div>
                         );
                     })}
