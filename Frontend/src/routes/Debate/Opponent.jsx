@@ -136,20 +136,20 @@ const Opponent = ({ selectedOpponent, onSelectOpponent, isLoggedIn = false }) =>
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ duration: 0.3, delay: index * 0.04 }}
                                 onClick={() => onSelectOpponent(opponent.id)}
-                                className={`relative p-5 rounded-2xl transition-all duration-300 border backdrop-blur-sm bg-gradient-to-b cursor-pointer ${colorClass} ${isSelected
-                                        ? 'ring-2 ring-white scale-[1.02] shadow-[0_0_30px_rgba(255,255,255,0.1)]'
-                                        : 'hover:-translate-y-1'
+                                className={`relative p-5 rounded-2xl transition-all duration-300 border backdrop-blur-md cursor-pointer ${isSelected
+                                    ? 'bg-aqua/10 border-aqua/50 scale-[1.02] shadow-[0_0_30px_rgba(51,194,204,0.15)] ring-1 ring-aqua/30'
+                                    : 'bg-white/5 border-white/10 hover:border-white/20 hover:bg-white/10 hover:-translate-y-1'
                                     }`}
                             >
                                 {isSelected && (
-                                    <div className="absolute top-4 right-4 w-3 h-3 rounded-full bg-[#152dae] animate-pulse" />
+                                    <div className="absolute top-4 right-4 w-2 h-2 rounded-full bg-aqua animate-pulse shadow-[0_0_10px_#33c2cc]" />
                                 )}
                                 <div className="flex items-center gap-2 mb-1.5">
-                                    <span className="text-[10px] font-bold uppercase tracking-widest text-white/50 bg-white/5 px-2 py-0.5 rounded-full border border-white/10">
+                                    <span className={`text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full border transition-colors ${isSelected ? 'text-aqua bg-aqua/10 border-aqua/20' : 'text-white/40 bg-white/5 border-white/10'}`}>
                                         {opponent.provider}
                                     </span>
                                 </div>
-                                <h3 className="text-lg font-bold text-white">{opponent.name}</h3>
+                                <h3 className={`text-lg font-bold transition-colors ${isSelected ? 'text-white' : 'text-white/90'}`}>{opponent.name}</h3>
                             </motion.div>
                         );
                     })}

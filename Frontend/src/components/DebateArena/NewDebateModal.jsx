@@ -88,9 +88,8 @@ const NewDebateModal = ({ isOpen, onClose, onStartDebate }) => {
             <div className="flex items-center gap-2 mt-2">
               {stepLabels.map((label, i) => (
                 <React.Fragment key={i}>
-                  <div className={`text-[10px] uppercase tracking-widest font-bold px-3 py-1 rounded-full border transition-all ${
-                    step === i ? 'bg-white/10 border-white/20 text-white' : step > i ? 'border-white/10 text-gray-500' : 'border-gray-800 text-gray-700'
-                  }`}>{label}</div>
+                  <div className={`text-[10px] uppercase tracking-widest font-bold px-3 py-1 rounded-full border transition-all ${step === i ? 'bg-white/10 border-white/20 text-white' : step > i ? 'border-white/10 text-gray-500' : 'border-gray-800 text-gray-700'
+                    }`}>{label}</div>
                   {i < 2 && <div className="w-4 h-px bg-gray-700" />}
                 </React.Fragment>
               ))}
@@ -109,11 +108,10 @@ const NewDebateModal = ({ isOpen, onClose, onStartDebate }) => {
                 <button
                   key={m.id}
                   onClick={() => { setSelectedModel(m.id); setStep(1); }}
-                  className={`p-4 rounded-2xl border text-left transition-all hover:-translate-y-0.5 ${
-                    selectedModel === m.id
+                  className={`p-4 rounded-2xl border text-left transition-all hover:-translate-y-0.5 ${selectedModel === m.id
                       ? 'border-white/30 bg-white/10 ring-1 ring-white/20'
                       : 'border-[#1f1f1f] bg-[#111] hover:border-white/20 hover:bg-white/5'
-                  }`}
+                    }`}
                 >
                   <div className="text-[9px] font-bold uppercase tracking-widest text-gray-500 mb-1">{m.provider}</div>
                   <div className="text-sm text-white font-medium">{m.name}</div>
@@ -164,11 +162,10 @@ const NewDebateModal = ({ isOpen, onClose, onStartDebate }) => {
                   <button
                     key={topic}
                     onClick={() => { setSelectedTopic(topic); setCustomTopic(''); }}
-                    className={`p-4 rounded-2xl border text-left text-sm transition-all hover:-translate-y-0.5 ${
-                      selectedTopic === topic
+                    className={`p-4 rounded-2xl border text-left text-sm transition-all hover:-translate-y-0.5 ${selectedTopic === topic
                         ? 'border-white/30 bg-white/10'
                         : 'border-[#1f1f1f] bg-[#111] hover:border-white/20'
-                    }`}
+                      }`}
                   >
                     {topic}
                   </button>
