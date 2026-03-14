@@ -1,6 +1,7 @@
-  import { useState } from 'react';
+  import { useState, useEffect } from 'react';
   import { LockKeyhole, ShieldCheck, Flame, Medal, Target, Sparkles } from 'lucide-react';
   import { motion, AnimatePresence } from 'framer-motion';
+  import { useNavigate } from 'react-router-dom';
 
   const rankings = Array.from({ length: 99 }, (_, i) => ({
     rank: i + 1,
@@ -10,14 +11,28 @@
   }));
 
   const Level = () => {
+    const navigate = useNavigate();
     const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+    // Check actual auth state from localStorage
+    useEffect(() => {
+      const user = localStorage.getItem('user');
+      if (user) {
+        setIsLoggedIn(true);
+      }
+    }, []);
 
     const topPlayers = rankings.slice(0, 3);
     // Reorder for podium display: index 1 (2nd), index 0 (1st), index 2 (3rd)
     const podiumPlayers = [topPlayers[1], topPlayers[0], topPlayers[2]];
 
     const handleUnlock = () => {
-      setIsLoggedIn(true);
+      const user = localStorage.getItem('user');
+      if (user) {
+        setIsLoggedIn(true);
+      } else {
+        navigate('/sign-in');
+      }
     };
 
     const containerVariants = {
