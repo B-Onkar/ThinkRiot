@@ -46,6 +46,11 @@ const Debate = () => {
   };
 
   const handleStartDebate = () => {
+    const user = localStorage.getItem('user');
+    if (!user) {
+      navigate('/sign-in');
+      return;
+    }
     if (selectedTopic && selectedOpponent) {
       navigate('/debate/arena', {
         state: { topic: selectedTopic, opponent: selectedOpponent, voiceName: selectedVoice }

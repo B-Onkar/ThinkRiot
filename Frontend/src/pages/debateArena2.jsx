@@ -689,11 +689,50 @@ export default function DebateArena() {
   };
 
   // ─── End Debate ─────────────────────────────────────────
-  const handleEndDebate = () => {
+  const [isScoringDebate, setIsScoringDebate] = useState(false);
+
+  const handleEndDebate = async () => {
     if (!hasUserInput) return;
     stopSpeaking();
     if (recognitionRef.current) recognitionRef.current.stop();
     if (abortControllerRef.current) abortControllerRef.current.abort();
+
+    // Attempt scoring
+    setIsScoringDebate(true);
+    try {
+      const chat = chats.find(c => c.id === currentChatId);
+      const res = await fetch('http://localhost:8000/scoring.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          debate_id: chat?.dbId || dbDebateId || null,
+          user_id: user?.id || 0,
+          topic: chat?.topic || '',
+          model: chat?.model || 'google/gemma-3-27b-it:free',
+          messages: messages.map(m => ({
+            role: m.role,
+            content: m.content,
+          })),
+        }),
+      });
+      const data = await res.json();
+      if (data.success && data.scores) {
+        navigate('/debate/score', {
+          state: {
+            scores: data.scores,
+            topic: chat?.topic || '',
+            modelName: chat?.modelName || 'AI',
+          }
+        });
+        return;
+      }
+    } catch (e) {
+      console.error('Scoring failed:', e);
+    } finally {
+      setIsScoringDebate(false);
+    }
+
+    // Fallback: navigate without scores
     navigate('/debate');
   };
 
@@ -835,6 +874,7 @@ export default function DebateArena() {
           sessionDuration={sessionDuration}
           canEndDebate={hasUserInput}
           onEndDebate={handleEndDebate}
+          isScoring={isScoringDebate}
         />
 
         {/* Opening Statement Selector */}

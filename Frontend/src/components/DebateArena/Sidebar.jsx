@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 const Sidebar = ({
   isSidebarCollapsed,
@@ -128,13 +129,40 @@ const Sidebar = ({
             className={`user-profile-wrapper flex items-center w-full hover:bg-white/5 transition-colors group mt-2 sidebar-full-btn cursor-pointer ${isSidebarCollapsed ? 'justify-center p-0 rounded-full aspect-square w-10 h-10 mx-auto' : 'rounded-2xl px-3 py-2.5 gap-3'}`}
             onClick={onOpenProfile}
           >
-            <img alt="User" className="w-7 h-7 rounded-full opacity-80 group-hover:opacity-100 ring-1 ring-gray-700 flex-shrink-0" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAxiSN0JBYbo2hDD2m7Xjk321NomuDmWPgUAnXc-uydJFtC9F5CUPga-zXgtFJRHcJ6PXnZgthuVDQTkY0R3Tg18OCbdvNZ_7ipxQZFxI8WpB5lBwPNM-SV-DPPQOY7oc2_PdOIa08mBXIklLp-ZooKoqi5szh8c8drACyZD3Cx8D0Ip2hNVzMCEfAl63g4slrbAyrm1KFi2haYN0fLqW5dTPyKLBImHPxeBqZezOa32jDIwaHtMhLOEAZGxNTO3pvoavj4jv4G4ps" />
+            <div className="w-7 h-7 rounded-full bg-gradient-to-br from-aqua/30 to-lavender/30 flex items-center justify-center text-xs font-bold text-white opacity-80 group-hover:opacity-100 ring-1 ring-gray-700 flex-shrink-0">
+              {(() => { try { const u = JSON.parse(localStorage.getItem('user')); return u?.full_name?.charAt(0)?.toUpperCase() || '?'; } catch { return '?'; } })()}
+            </div>
             {!isSidebarCollapsed && (
               <>
                 <div className="flex-1 text-left overflow-hidden">
-                  <div className="text-xs font-medium text-gray-300 group-hover:text-white truncate tracking-wide">Alex Doe</div>
+                  <div className="text-xs font-medium text-gray-300 group-hover:text-white truncate tracking-wide">
+                    {(() => { try { const u = JSON.parse(localStorage.getItem('user')); return u?.full_name || 'User'; } catch { return 'User'; } })()}
+                  </div>
                 </div>
                 <span className="material-symbols-outlined text-gray-600 group-hover:text-gray-400 text-[18px] group-hover:rotate-90 transition-transform duration-300">settings</span>
+              </>
+            )}
+          </button>
+          {/* Logout Button */}
+          <button
+            className={`user-profile-wrapper flex items-center w-full hover:bg-red-500/10 transition-colors group mt-2 sidebar-full-btn cursor-pointer ${isSidebarCollapsed ? 'justify-center p-0 rounded-full aspect-square w-10 h-10 mx-auto' : 'rounded-2xl border border-transparent hover:border-red-500/20 px-3 py-2.5 gap-3'}`}
+            onClick={() => {
+              if (window.confirm("Are you sure you want to log out?")) {
+                localStorage.removeItem('user');
+                navigate('/');
+              }
+            }}
+          >
+            <div className="w-7 h-7 rounded-full bg-gradient-to-br from-red-500/30 to-rose-500/30 flex items-center justify-center text-xs font-bold text-white opacity-80 group-hover:opacity-100 ring-1 ring-red-500/30 flex-shrink-0 transition-colors">
+              <span className="material-symbols-outlined text-sm group-hover:text-red-400">logout</span>
+            </div>
+            {!isSidebarCollapsed && (
+              <>
+                <div className="flex-1 text-left overflow-hidden">
+                  <div className="text-xs font-medium text-red-400/70 group-hover:text-red-400 truncate tracking-wide transition-colors">
+                    Logout
+                  </div>
+                </div>
               </>
             )}
           </button>

@@ -1,9 +1,33 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "motion/react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 
 function Navigation({ val }) {
+  const navigate = useNavigate();
+
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    const userData = localStorage.getItem('user');
+    if (userData) {
+      setUser(JSON.parse(userData));
+    }
+  }, []);
+
+  const handleLogout = () => {
+    localStorage.removeItem('user');
+    setUser(null);
+    navigate('/');
+  };
+
+  const handleProtectedClick = (e, target) => {
+    if (!user) {
+      e.preventDefault();
+      navigate('/sign-in');
+    }
+  };
+
   return (
     <ul className="nav-ul">
       <li className="nav-li">
@@ -12,7 +36,7 @@ function Navigation({ val }) {
         </a>
       </li>
       <li className="nav-li">
-        <a className="nav-link" href="/#level">
+        <a className="nav-link" href="/#level" onClick={(e) => handleProtectedClick(e, '/#level')}>
           Leaderboard
         </a>
       </li>
@@ -22,9 +46,20 @@ function Navigation({ val }) {
         </a>
       </li>
       <li className="nav-li">
-        <Link className="nav-link" to="/debate">
+        <Link className="nav-link" to="/debate" onClick={(e) => handleProtectedClick(e, '/debate')}>
           Join the Arena
         </Link>
+      </li>
+      <li className="nav-li ml-2">
+        {user ? (
+          <button onClick={handleLogout} className="px-5 py-2 font-semibold text-black transition-colors rounded-full bg-aqua hover:bg-white text-sm">
+            Logout
+          </button>
+        ) : (
+          <Link to="/sign-in" className="px-5 py-2 font-semibold text-black transition-colors rounded-full bg-aqua hover:bg-white text-sm">
+            Login
+          </Link>
+        )}
       </li>
     </ul>
   );
