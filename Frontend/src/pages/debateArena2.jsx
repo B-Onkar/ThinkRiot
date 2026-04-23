@@ -416,7 +416,13 @@ const DebateArena = () => {
 
       // Finalize
       const finalTimestamp = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
-      const finalContent = assistantContent || 'The opponent remained silent.';
+      let finalContent = assistantContent || 'The opponent remained silent.';
+      
+      const isOffTopic = finalContent.includes('[OFF_TOPIC]');
+      if (isOffTopic) {
+        finalContent = finalContent.replace('[OFF_TOPIC]', '').trim();
+      }
+
       setMessages(prev => {
         const updated = [...prev];
         updated[updated.length - 1] = {
@@ -728,7 +734,7 @@ const DebateArena = () => {
           debate_id: chat?.dbId || dbDebateId || null,
           user_id: user?.id || 0,
           topic: chat?.topic || '',
-          model: chat?.model || 'google/gemma-3-27b-it:free',
+          model: chat?.model || 'gemini-2.5-flash',
           messages: messages.map(m => ({
             role: m.role,
             content: m.content,
@@ -745,15 +751,15 @@ const DebateArena = () => {
           }
         });
         return;
+      } else {
+        alert(data.message || 'Scoring failed on the server.');
       }
     } catch (e) {
       console.error('Scoring failed:', e);
+      alert('An error occurred while generating the score. Please check the server logs. Details: ' + e.message);
     } finally {
       setIsScoringDebate(false);
     }
-
-    // Fallback: navigate without scores
-    navigate('/debate');
   };
 
   // ─── Chat management ───────────────────────────────────
