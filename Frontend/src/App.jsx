@@ -22,7 +22,7 @@ const App = () => {
       const userDataStr = localStorage.getItem('user');
       
       if (!userDataStr) {
-        if (!isAuthPage) {
+        if (!isAuthPage && location.pathname !== '/') {
           navigate('/sign-in');
         }
         setIsVerifying(false);
@@ -52,7 +52,7 @@ const App = () => {
           }
         } else {
           localStorage.removeItem('user');
-          if (!isAuthPage) {
+          if (!isAuthPage && location.pathname !== '/') {
             navigate('/sign-in');
           }
         }

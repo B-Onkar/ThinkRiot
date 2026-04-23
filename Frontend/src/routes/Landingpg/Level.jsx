@@ -1,24 +1,79 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { LockKeyhole, ShieldCheck, Flame, Medal, Target, Sparkles, Crown } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 
-const mockRankings = Array.from({ length: 98 }, (_, i) => ({
-  name: `Player ${i + 1}`,
-  score: Math.floor(Math.random() * 10000) + 500,
-  avatar: `https://api.dicebear.com/7.x/lorelei/svg?seed=${i}`,
-}));
 
-// Add current user to rankings
-const rankings = [
-  { name: "You", score: 75000, avatar: "https://api.dicebear.com/7.x/lorelei/svg?seed=Felix" },
-  ...mockRankings
-].sort((a, b) => b.score - a.score).map((p, i) => ({ ...p, rank: i + 1 }));
+
+const ScrollingName = ({ name }) => {
+  const containerRef = useRef(null);
+  const textRef = useRef(null);
+  const [shouldScroll, setShouldScroll] = useState(false);
+  const [scrollAmount, setScrollAmount] = useState(0);
+
+  useEffect(() => {
+    if (containerRef.current && textRef.current) {
+      const overflow = textRef.current.scrollWidth - containerRef.current.offsetWidth;
+      if (overflow > 0) {
+        setShouldScroll(true);
+        setScrollAmount(overflow);
+      } else {
+        setShouldScroll(false);
+        setScrollAmount(0);
+      }
+    }
+  }, [name]);
+  
+  return (
+    <div ref={containerRef} className="w-[100px] sm:w-[150px] overflow-hidden relative group/scroll">
+      <motion.div
+        ref={textRef}
+        className="whitespace-nowrap font-semibold text-white/90 group-hover/scroll:text-white transition-colors text-sm sm:text-base inline-block"
+        initial={{ x: 0 }}
+        animate={shouldScroll ? {
+          x: [0, -(scrollAmount + 10), 0], // Scroll just past the edge
+        } : {}}
+        transition={{
+          duration: 8,
+          repeat: Infinity,
+          ease: "easeInOut",
+          delay: Math.random() * 2
+        }}
+        style={{ width: 'max-content' }}
+      >
+        {name}
+      </motion.div>
+      {/* Gradient masks for smooth edges - only if name overflows */}
+      {shouldScroll && (
+        <>
+          <div className="absolute inset-y-0 left-0 w-4 z-10 pointer-events-none" />
+          <div className="absolute inset-y-0 right-0 w-4 z-10 pointer-events-none" />
+        </>
+      )}
+    </div>
+  );
+};
 
 const Level = () => {
   const navigate = useNavigate();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const [rankings, setRankings] = useState([]);
+  const [currentUser, setCurrentUser] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [userStats, setUserStats] = useState({ debates: 0, avg_score: 0, win_streak: 0 });
+
+  const fetchUserStats = async (userId) => {
+    try {
+      const res = await fetch(`http://localhost:8000/profile.php?action=stats&user_id=${userId}`);
+      const data = await res.json();
+      if (data.success) {
+        setUserStats(data.stats);
+      }
+    } catch (e) {
+      console.error('Failed to fetch user stats:', e);
+    }
+  };
 
   // Detect mobile for leaderboard optimization
   useEffect(() => {
@@ -28,17 +83,40 @@ const Level = () => {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // Check actual auth state from localStorage
+  // Fetch leaderboard data and check auth
   useEffect(() => {
-    const user = localStorage.getItem('user');
-    if (user) {
+    const userStr = localStorage.getItem('user');
+    if (userStr) {
+      const user = JSON.parse(userStr);
       setIsLoggedIn(true);
+      setCurrentUser(user);
+      fetchUserStats(user.id);
     }
-  }, []);
 
-  const topPlayers = rankings.slice(0, 3);
-  // Reorder for podium display: index 1 (2nd), index 0 (1st), index 2 (3rd)
-  const podiumPlayers = [topPlayers[1], topPlayers[0], topPlayers[2]];
+    const fetchLeaderboard = async () => {
+      try {
+        const response = await fetch('http://localhost:8000/leaderboard.php');
+        const data = await response.json();
+        if (data.success) {
+          // Map backend data to frontend format
+          const mappedRankings = data.leaderboard.map((player, index) => ({
+            name: player.username || player.name,
+            score: player.exp,
+            avatar: `https://api.dicebear.com/7.x/lorelei/svg?seed=${player.username}`,
+            rank: index + 1,
+            username: player.username
+          }));
+          setRankings(mappedRankings);
+        }
+      } catch (error) {
+        console.error('Failed to fetch leaderboard:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchLeaderboard();
+  }, []);
 
   const handleUnlock = () => {
     const user = localStorage.getItem('user');
@@ -48,6 +126,58 @@ const Level = () => {
       navigate('/sign-in');
     }
   };
+
+  const topPlayers = rankings.slice(0, 3);
+  // Reorder for podium display: index 1 (2nd), index 0 (1st), index 2 (3rd)
+  const podiumPlayers = [topPlayers[1], topPlayers[0], topPlayers[2]].filter(p => p !== undefined);
+
+  // Calculate level based on exponential scale: Level 1 (100xp), each next level increases requirement by 10%
+  const calculateLevelDetails = (totalExp) => {
+    let level = 1;
+    let expRemaining = totalExp;
+    let reqForNext = 100;
+    
+    while (expRemaining >= reqForNext) {
+      expRemaining -= reqForNext;
+      level++;
+      reqForNext = Math.floor(reqForNext * 1.1);
+    }
+    
+    const progress = (expRemaining / reqForNext) * 100;
+    
+    let rankName = 'Newbie';
+    if (level > 50) rankName = 'Grandmaster';
+    else if (level > 30) rankName = 'Master';
+    else if (level > 20) rankName = 'Expert';
+    else if (level > 15) rankName = 'Advanced';
+    else if (level > 10) rankName = 'Intermediate';
+    else if (level > 5) rankName = 'Beginner';
+    
+    return { level, progress, expRemaining, reqForNext, rankName };
+  };
+
+  const userExp = currentUser?.exp || 0;
+  const levelData = calculateLevelDetails(userExp);
+  const userLevel = levelData.level;
+  const levelProgress = levelData.progress;
+  const nextLevelExp = levelData.reqForNext;
+  const currentExpInLevel = Math.floor(levelData.expRemaining);
+  const rankTitle = levelData.rankName;
+  
+  const userRank = rankings.find(r => r.username === currentUser?.username)?.rank || '99+';
+
+  // Celebration state
+  const [showLevelUp, setShowLevelUp] = useState(false);
+  useEffect(() => {
+    if (userLevel > 1) {
+      const lastSeenLevel = localStorage.getItem('last_seen_level');
+      if (lastSeenLevel && parseInt(lastSeenLevel) < userLevel) {
+        setShowLevelUp(true);
+        setTimeout(() => setShowLevelUp(false), 5000);
+      }
+      localStorage.setItem('last_seen_level', userLevel.toString());
+    }
+  }, [userLevel]);
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -161,29 +291,73 @@ const Level = () => {
             >
               <div className="absolute top-0 right-0 w-48 h-48 bg-white/10 rounded-full blur-[60px] pointer-events-none" />
 
+              {/* Level Up Celebration Overlay */}
+              <AnimatePresence>
+                {showLevelUp && (
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 1.1 }}
+                    className="absolute inset-0 z-20 flex items-center justify-center bg-aqua/20 backdrop-blur-sm"
+                  >
+                    <div className="text-center">
+                      <motion.div
+                        animate={{ rotate: 360 }}
+                        transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+                        className="inline-block"
+                      >
+                        <Sparkles className="w-16 h-16 text-white drop-shadow-[0_0_15px_rgba(255,255,255,0.8)]" />
+                      </motion.div>
+                      <h4 className="text-4xl font-black text-white mt-4 drop-shadow-lg tracking-tighter uppercase italic">
+                        Level Up!
+                      </h4>
+                      <p className="text-white/80 font-bold tracking-widest text-xs mt-2 uppercase">
+                        New Rank: {rankTitle}
+                      </p>
+                    </div>
+                    
+                    {/* Confetti particles */}
+                    {[...Array(12)].map((_, i) => (
+                      <motion.div
+                        key={i}
+                        initial={{ x: 0, y: 0, opacity: 1 }}
+                        animate={{ 
+                          x: (Math.random() - 0.5) * 400, 
+                          y: (Math.random() - 0.5) * 400,
+                          opacity: 0,
+                          rotate: Math.random() * 360
+                        }}
+                        transition={{ duration: 2, delay: i * 0.1, repeat: Infinity }}
+                        className="absolute w-2 h-2 bg-aqua rounded-sm"
+                      />
+                    ))}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
               <div className="flex flex-col sm:flex-row items-center gap-6 relative z-10">
                 <div className="relative">
                   <div className="w-24 h-24 rounded-2xl border-4 border-aqua/30 overflow-hidden shadow-[0_0_30px_rgba(51,194,204,0.15)]">
-                    <img src="https://api.dicebear.com/7.x/lorelei/svg?seed=Felix" alt="User" className="w-full h-full object-cover" />
+                    <img src={`https://api.dicebear.com/7.x/lorelei/svg?seed=${currentUser?.username || 'Felix'}`} alt="User" className="w-full h-full object-cover" />
                   </div>
-                  <div className="absolute -bottom-3 -right-3 bg-aqua px-4 py-1.5 rounded-full text-xs font-black text-black shadow-lg border border-aqua/20">LVL 42</div>
+                  <div className="absolute -bottom-3 -right-3 bg-aqua px-4 py-1.5 rounded-full text-xs font-black text-black shadow-lg border border-aqua/20">LVL {userLevel}</div>
                 </div>
                 <div className="flex flex-col text-center sm:text-left flex-1">
                   <h3 className="text-3xl font-bold flex items-center justify-center sm:justify-start gap-2 text-white">
-                    Dhirendra
+                    {currentUser?.username || 'User'}
                     <Sparkles className="w-5 h-5 text-aqua" />
                   </h3>
-                  <p className="text-white/80 text-sm mt-1">Master Debater</p>
-
+                  <p className="text-white/80 text-sm mt-1">{rankTitle}</p>
+ 
                   <div className="mt-4 w-full">
                     <div className="flex justify-between items-end mb-2">
                       <span className="text-xs font-medium text-white/70 tracking-wider uppercase">Level Progress</span>
-                      <span className="text-xs font-bold text-white">75,000 / 100,000 XP</span>
+                      <span className="text-xs font-bold text-white">{currentExpInLevel.toLocaleString()} / {nextLevelExp.toLocaleString()} XP</span>
                     </div>
                     <div className="w-full h-2.5 bg-black/30 rounded-full overflow-hidden border border-white/10 relative">
                       <motion.div
                         initial={{ width: 0 }}
-                        animate={{ width: isLoggedIn ? '75%' : 0 }}
+                        animate={{ width: isLoggedIn ? `${levelProgress}%` : 0 }}
                         transition={{ duration: 1.5, ease: "easeOut" }}
                         className="h-full bg-aqua shadow-[0_0_15px_rgba(51,194,204,0.5)] relative overflow-hidden"
                       >
@@ -202,18 +376,18 @@ const Level = () => {
               <div className="grid grid-cols-3 gap-3 sm:gap-6 mt-8 pt-6 border-t border-white/10 relative z-10">
                 <div className="flex flex-col items-center justify-center bg-black/20 rounded-2xl p-4 border border-white/5 hover:bg-black/30 hover:border-aqua/30 transition-all duration-300 group/streak">
                   <Flame className="w-6 h-6 text-aqua mb-2 drop-shadow-[0_0_8px_rgba(51,194,204,0.5)] animate-[burn_2s_infinite_ease-in-out]" />
-                  <p className="text-[10px] text-white/50 uppercase font-black tracking-widest">Streak</p>
-                  <p className="text-lg font-bold text-white mt-1">12 Days</p>
+                  <p className="text-[10px] text-white/50 uppercase font-black tracking-widest">Win Streak</p>
+                  <p className="text-lg font-bold text-white mt-1">{userStats.win_streak} Wins</p>
                 </div>
                 <div className="flex flex-col items-center justify-center bg-black/20 rounded-2xl p-4 border border-white/5 hover:bg-black/30 hover:border-aqua/30 transition-all duration-300">
                   <Medal className="w-6 h-6 text-aqua mb-2 drop-shadow-[0_0_8px_rgba(51,194,204,0.5)]" />
-                  <p className="text-[10px] text-white/50 uppercase font-black tracking-widest">Badges</p>
-                  <p className="text-lg font-bold text-white mt-1">8 Earned</p>
+                  <p className="text-[10px] text-white/50 uppercase font-black tracking-widest">Debates</p>
+                  <p className="text-lg font-bold text-white mt-1">{userStats.debates}</p>
                 </div>
                 <div className="flex flex-col items-center justify-center bg-black/20 rounded-2xl p-4 border border-white/5 hover:bg-black/30 hover:border-aqua/30 transition-all duration-300">
                   <Target className="w-6 h-6 text-aqua mb-2 drop-shadow-[0_0_8px_rgba(51,194,204,0.5)]" />
-                  <p className="text-[10px] text-white/50 uppercase font-black tracking-widest">Win Rate</p>
-                  <p className="text-lg font-bold text-white mt-1">68.4%</p>
+                  <p className="text-[10px] text-white/50 uppercase font-black tracking-widest">Avg Score</p>
+                  <p className="text-lg font-bold text-white mt-1">{userStats.avg_score}</p>
                 </div>
               </div>
             </motion.div>
@@ -281,7 +455,7 @@ const Level = () => {
                             </motion.div>
                           )}
                         </div>
-                        <span className="font-semibold text-white/90 group-hover:text-white transition-colors text-sm sm:text-base">{item.name}</span>
+                        <ScrollingName name={item.name} />
                       </div>
                       <span className={`font-mono text-xs sm:text-sm font-bold px-2 py-1 rounded-md border ${isFirst ? 'text-yellow-500/80 bg-yellow-500/5 border-yellow-500/20' :
                         isSecond ? 'text-slate-300/80 bg-slate-300/5 border-slate-300/20' :
@@ -301,16 +475,13 @@ const Level = () => {
                   <div className="p-3 sm:p-4 flex justify-between items-center bg-aqua/20 rounded-xl border border-aqua/40 shadow-[0_0_15px_rgba(51,194,204,0.1)]">
                     <div className="flex items-center gap-4">
                       <span className="w-8 text-center text-xs font-black text-aqua">
-                        99+
+                        {userRank}
                       </span>
-                      <img src="https://api.dicebear.com/7.x/lorelei/svg?seed=Felix" alt="You" className="w-10 h-10 rounded-lg object-cover ring-2 ring-aqua" />
-                      <span className="font-bold text-white text-sm sm:text-base flex items-center gap-2">
-                        You
-
-                      </span>
+                      <img src={`https://api.dicebear.com/7.x/lorelei/svg?seed=${currentUser?.username || 'Felix'}`} alt="You" className="w-10 h-10 rounded-lg object-cover ring-2 ring-aqua" />
+                      <ScrollingName name="You" />
                     </div>
                     <span className="font-mono text-xs sm:text-sm font-bold text-white bg-aqua/30 px-2 py-1 rounded-md border border-aqua/20">
-                      75000 <span className="text-[10px] text-white/50">XP</span>
+                      {userExp.toLocaleString()} <span className="text-[10px] text-white/50">XP</span>
                     </span>
                   </div>
                 </div>

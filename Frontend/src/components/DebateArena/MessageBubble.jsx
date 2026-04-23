@@ -1,12 +1,15 @@
 const MessageBubble = ({ msg, onEdit, onCopy, onPlay, onRegenerate, isSpeakingId, currentPlayingId }) => {
   const isPlaying = currentPlayingId === msg.id;
+  const user = (() => { try { return JSON.parse(localStorage.getItem('user')); } catch { return null; } })();
 
   return (
     <div className={`flex flex-col w-full group ${msg.role === 'human' ? 'items-end' : 'items-start'}`}>
       <div className={`flex gap-6 max-w-[85%] p-6 rounded-3xl border transition-all ${msg.role === 'human' ? 'bg-[#111] border-[#2a2a2a] shadow-sm flex-row-reverse' : 'bg-transparent border-[#1f1f1f]'}`}>
         <div className="flex-shrink-0 mt-1">
           {msg.role === 'human' ? (
-            <img className="w-8 h-8 rounded-full border border-gray-700 opacity-80" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAxeRISivS3hBrcwDkPwIxLP5kro0X3E9qhNhf8wIN67CyFlauoaV6xW0v9i_HkWBmDWnny0_cTB5phBkMdETTJH9_QH6VFiZLTUeHHCio106itA-G6EiWMw01odJfvfRFosjH3Um6TmCJq-ZGJN135JobP-gkxIm257dK_Wy_yaTptT_C_wC2XhbarVxqOCh-Rzc_-8PF_DpVDVmfItdy1pLOHsKVbBzvYnaOPL5ITdQ5s-fS50Um-AgQlcn9_6D8SMIK17q6vTw0" alt="Human" />
+            <div className="w-8 h-8 rounded-full bg-[#111] border border-gray-700 flex items-center justify-center text-gray-400">
+              <span className="material-symbols-outlined text-[16px] fill-1 text-white">person</span>
+            </div>
           ) : (
             <div className="w-8 h-8 rounded-full bg-[#111] border border-gray-700 flex items-center justify-center text-gray-400 relative">
               <span className="material-symbols-outlined text-[16px] fill-1 text-white relative z-10">smart_toy</span>
@@ -20,7 +23,7 @@ const MessageBubble = ({ msg, onEdit, onCopy, onPlay, onRegenerate, isSpeakingId
             {msg.role === 'human' ? (
               <>
                 <span className="text-[10px] tracking-wider text-gray-600">{msg.timestamp}</span>
-                <span className="text-xs font-medium uppercase tracking-wide text-white">Human Argument</span>
+                <span className="text-xs font-medium uppercase tracking-wide text-white">{user?.username || 'You'}</span>
               </>
             ) : (
               <>

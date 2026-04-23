@@ -24,7 +24,7 @@ if (empty($username) || empty($password)) {
 try {
     // Find user by username
     $result = neon_query(
-        "SELECT id, full_name, email, username, password_hash, created_at FROM users WHERE username = $1",
+        "SELECT id, full_name, email, username, password_hash, exp, created_at FROM users WHERE username = $1",
         [$username]
     );
 
