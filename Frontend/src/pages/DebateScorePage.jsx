@@ -1,6 +1,6 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Trophy, ArrowLeft, AlertTriangle, Flame, Target, Brain, MessageSquare, Heart, Shield } from 'lucide-react';
+import { Trophy, ArrowLeft, AlertTriangle, Flame, Target, Brain, MessageSquare, Heart, Shield, Sparkles } from 'lucide-react';
 
 const ScoreBar = ({ label, userScore, aiScore, icon: Icon, weight }) => (
   <div className="mb-5">
@@ -129,6 +129,30 @@ const DebateScorePage = () => {
               </>
             )}
           </motion.h1>
+
+          {/* Earned EXP Badge */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.5 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.7, type: 'spring' }}
+            className="flex flex-col items-center gap-2 mb-6"
+          >
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-aqua/20 border border-aqua/30 rounded-full shadow-[0_0_15px_rgba(51,194,204,0.2)]">
+              <Sparkles className="w-4 h-4 text-aqua" />
+              <span className="text-sm font-bold text-white">+{userScores.earned_exp || 0} XP EARNED</span>
+            </div>
+            {userScores.streak_bonus > 0 && (
+              <motion.div
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 1 }}
+                className="flex items-center gap-1.5 text-[10px] font-black text-aqua uppercase tracking-widest bg-aqua/5 px-3 py-1 rounded-full border border-aqua/10"
+              >
+                <Flame className="w-3 h-3" />
+                Streak Bonus: +{userScores.streak_bonus} XP ({userScores.current_streak} Win Streak)
+              </motion.div>
+            )}
+          </motion.div>
 
           <motion.p
             initial={{ opacity: 0 }}

@@ -84,6 +84,7 @@ const DebateArena = () => {
 
   // API
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isChatLoading, setIsChatLoading] = useState(false);
   const [warningCount, setWarningCount] = useState(0);
 
   // Timer
@@ -417,7 +418,7 @@ const DebateArena = () => {
       // Finalize
       const finalTimestamp = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
       let finalContent = assistantContent || 'The opponent remained silent.';
-      
+
       const isOffTopic = finalContent.includes('[OFF_TOPIC]');
       if (isOffTopic) {
         finalContent = finalContent.replace('[OFF_TOPIC]', '').trim();
@@ -437,6 +438,7 @@ const DebateArena = () => {
 
       // Save AI message to DB
       if (assistantContent) saveMessageToDB('ai', assistantContent, currentChat.modelName, finalTimestamp);
+      setIsGenerating(false);
     } catch (error) {
       if (error.name === 'AbortError') return;
       console.error(error);
@@ -560,6 +562,7 @@ const DebateArena = () => {
 
         // Save AI opening statement to DB
         if (content) saveMessageToDB('ai', content, currentChat.modelName, ts);
+        setIsGenerating(false);
       } catch (error) {
         if (error.name !== 'AbortError') {
           console.error(error);
@@ -694,6 +697,7 @@ const DebateArena = () => {
       });
 
       if (content) saveMessageToDB('ai', content, currentChat?.modelName, ts);
+      setIsGenerating(false);
     } catch (error) {
       if (error.name !== 'AbortError') {
         console.error(error);
@@ -717,14 +721,19 @@ const DebateArena = () => {
   // ─── End Debate ─────────────────────────────────────────
   const [isScoringDebate, setIsScoringDebate] = useState(false);
 
-  const handleEndDebate = async () => {
+  const handleEndDebate = async (retryArg = 0) => {
     if (!hasUserInput) return;
-    stopSpeaking();
-    if (recognitionRef.current) recognitionRef.current.stop();
-    if (abortControllerRef.current) abortControllerRef.current.abort();
+    
+    // If called from onClick, retryArg is the event object. Default to 0.
+    const retryCount = typeof retryArg === 'number' ? retryArg : 0;
+    
+    if (retryCount === 0) {
+      stopSpeaking();
+      if (recognitionRef.current) recognitionRef.current.stop();
+      if (abortControllerRef.current) abortControllerRef.current.abort();
+      setIsScoringDebate(true);
+    }
 
-    // Attempt scoring
-    setIsScoringDebate(true);
     try {
       const chat = chats.find(c => c.id === currentChatId);
       const res = await fetch('http://localhost:8000/scoring.php', {
@@ -741,6 +750,9 @@ const DebateArena = () => {
           })),
         }),
       });
+
+      if (!res.ok) throw new Error("Network response was not ok");
+      
       const data = await res.json();
       if (data.success && data.scores) {
         navigate('/debate/score', {
@@ -750,15 +762,21 @@ const DebateArena = () => {
             modelName: chat?.modelName || 'AI',
           }
         });
+        setIsScoringDebate(false);
         return;
       } else {
-        alert(data.message || 'Scoring failed on the server.');
+        throw new Error(data.message || "Scoring logic failed");
       }
     } catch (e) {
-      console.error('Scoring failed:', e);
-      alert('An error occurred while generating the score. Please check the server logs. Details: ' + e.message);
-    } finally {
-      setIsScoringDebate(false);
+      console.error(`Scoring attempt ${retryCount + 1} failed:`, e);
+      if (retryCount < 2) {
+        // Silent retry after 1.5s
+        setTimeout(() => handleEndDebate(retryCount + 1), 1500);
+      } else {
+        setIsScoringDebate(false);
+        // If everything fails, maybe just go back home or show a subtle message
+        // but the user said "not showing anything to user side"
+      }
     }
   };
 
@@ -791,6 +809,7 @@ const DebateArena = () => {
     setShowOpeningSelector(false);
     const chat = chats.find(c => c.id === id);
     if (chat?.dbId && chat.messages.length === 0) {
+      setIsChatLoading(true);
       try {
         const data = await debateAPI.get(chat.dbId);
         if (data.success && data.messages?.length > 0) {
@@ -807,6 +826,7 @@ const DebateArena = () => {
           ));
         }
       } catch (e) { console.error('Failed to load messages:', e); }
+      finally { setIsChatLoading(false); }
     }
     setDbDebateId(chat?.dbId || null);
   };
@@ -849,7 +869,7 @@ const DebateArena = () => {
       if (isGenerating) {
         const ts = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
         const surrenderMsg = "The system is unable to formulate a counterargument to your point. You have won this round.";
-        
+
         setMessages(prev => {
           const updated = [...prev];
           if (updated.length > 0 && updated[updated.length - 1].isGenerating) {
@@ -862,10 +882,10 @@ const DebateArena = () => {
           }
           return updated;
         });
-        
+
         setIsGenerating(false);
         if (abortControllerRef.current) abortControllerRef.current.abort();
-        
+
         // Auto-end debate after a short delay so they can read the message
         setTimeout(() => {
           handleEndDebate();
@@ -968,6 +988,7 @@ const DebateArena = () => {
         {(!showOpeningSelector || messages.length > 0) && (
           <ChatArea
             messages={messages}
+            isLoading={isChatLoading}
             onEdit={handleEdit}
             onCopy={handleCopy}
             onPlay={handlePlay}
