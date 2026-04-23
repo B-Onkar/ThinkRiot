@@ -51,7 +51,7 @@ let msgIdCounter = 0;
 const genId = () => `msg-${Date.now()}-${++msgIdCounter}`;
 
 // ─── Main Component ────────────────────────────────────────
-export default function DebateArena() {
+const DebateArena = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { topic: initialTopic, opponent: initialOpponent, voiceName: initialVoice } = location.state || {};
@@ -354,7 +354,7 @@ export default function DebateArena() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
+          'Authorization': `Bearer ${user?.session_token || ''}`,
           'HTTP-Referer': window.location.origin,
           'X-Title': 'ThinkRiot Debate'
         },
@@ -406,7 +406,7 @@ export default function DebateArena() {
 
       // Finalize
       const finalTimestamp = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
-      const finalContent = assistantContent || '⚠️ No response received from the model.';
+      const finalContent = assistantContent || 'The opponent remained silent.';
       setMessages(prev => {
         const updated = [...prev];
         updated[updated.length - 1] = {
@@ -422,11 +422,12 @@ export default function DebateArena() {
       if (assistantContent) saveMessageToDB('ai', assistantContent, currentChat.modelName, finalTimestamp);
     } catch (error) {
       if (error.name === 'AbortError') return;
+      console.error(error);
       setMessages(prev => {
         const updated = [...prev];
         updated[updated.length - 1] = {
           ...updated[updated.length - 1],
-          content: `⚠️ Error: ${error.message}`,
+          content: `The opponent remained silent.`,
           timestamp: new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }),
           isGenerating: false
         };
@@ -489,7 +490,7 @@ export default function DebateArena() {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
+            'Authorization': `Bearer ${user?.session_token || ''}`,
             'HTTP-Referer': window.location.origin,
             'X-Title': 'ThinkRiot Debate'
           },
@@ -527,7 +528,7 @@ export default function DebateArena() {
         }
 
         const ts = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
-        const finalContent = content || '⚠️ No response';
+        const finalContent = content || 'The opponent remained silent.';
         setMessages([{
           ...aiPlaceholder,
           content: finalContent,
@@ -539,9 +540,10 @@ export default function DebateArena() {
         if (content) saveMessageToDB('ai', content, currentChat.modelName, ts);
       } catch (error) {
         if (error.name !== 'AbortError') {
+          console.error(error);
           setMessages([{
             ...aiPlaceholder,
-            content: `⚠️ Error: ${error.message}`,
+            content: `The opponent remained silent.`,
             timestamp: new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }),
             isGenerating: false
           }]);
@@ -623,7 +625,7 @@ export default function DebateArena() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
+          'Authorization': `Bearer ${user?.session_token || ''}`,
           'HTTP-Referer': window.location.origin,
           'X-Title': 'ThinkRiot Debate'
         },
@@ -667,15 +669,15 @@ export default function DebateArena() {
         return updated;
       });
 
-      // Save regenerated AI message to DB
       if (content) saveMessageToDB('ai', content, currentChat?.modelName, ts);
     } catch (error) {
       if (error.name !== 'AbortError') {
+        console.error(error);
         setMessages(prev => {
           const updated = [...prev];
           updated[updated.length - 1] = {
             ...updated[updated.length - 1],
-            content: `⚠️ Error: ${error.message}`,
+            content: `The opponent remained silent.`,
             timestamp: new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }),
             isGenerating: false
           };
@@ -933,3 +935,5 @@ export default function DebateArena() {
     </div>
   );
 }
+
+export default DebateArena;

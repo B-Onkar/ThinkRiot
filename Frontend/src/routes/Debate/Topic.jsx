@@ -69,12 +69,8 @@ const Topic = ({ selectedTopic, onSelectTopic }) => {
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-10">
           <h1 className="text-heading text-white mb-4 flex items-center justify-center gap-3">
-            <Sparkles className="w-8 h-8 text-aqua" />
-            What shall we debate?
-          </h1>
-          <p className="subtext max-w-2xl mx-auto">
-            Choose a thought-provoking subject from our curated categories below, or enter your own custom topic to challenge the AI.
-          </p>
+            <Sparkles className="w-8 h-8 text-aqua" />What shall we debate?</h1>
+          <p className="subtext max-w-2xl mx-auto">Choose a thought-provoking subject from our curated categories below, or enter your own custom topic to challenge the AI.</p>
         </div>
 
         {/* Categories */}

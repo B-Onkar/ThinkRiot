@@ -1,7 +1,7 @@
 import { twMerge } from "tailwind-merge";
 import React from "react";
 
-export function OrbitingCircles({
+const OrbitingCircles = ({
   className,
   children,
   reverse,
@@ -11,7 +11,7 @@ export function OrbitingCircles({
   iconSize = 30,
   speed = 1,
   ...props
-}) {
+}) => {
   const calculatedDuration = duration / speed;
   return (
     <>
@@ -55,3 +55,5 @@ export function OrbitingCircles({
     </>
   );
 }
+
+export default OrbitingCircles;

@@ -10,6 +10,7 @@ function Navigation({ val }) {
 
   useEffect(() => {
     const userData = localStorage.getItem('user');
+    
     if (userData) {
       setUser(JSON.parse(userData));
     }
@@ -31,60 +32,37 @@ function Navigation({ val }) {
   return (
     <ul className="nav-ul">
       <li className="nav-li">
-        <a className="nav-link" href="/#home">
-          Home
-        </a>
+        <Link className="nav-link" to="/#home">Home</Link>
       </li>
       <li className="nav-li">
-        <a className="nav-link" href="/#level" onClick={(e) => handleProtectedClick(e, '/#level')}>
-          Leaderboard
-        </a>
+        <Link className="nav-link" to="/#level">Leaderboard</Link>
       </li>
       <li className="nav-li">
-        <a className="nav-link" href="/#working">
-          How It Works
-        </a>
+        <Link className="nav-link" to="/#working">How It Works</Link>
       </li>
       <li className="nav-li">
-        <Link className="nav-link" to="/debate" onClick={(e) => handleProtectedClick(e, '/debate')}>
-          Join the Arena
-        </Link>
+        <Link className="nav-link" to="/debate" onClick={(e) => handleProtectedClick(e, '/debate')}>Join the Arena</Link>
       </li>
       <li className="nav-li ml-2">
         {user ? (
-          <button onClick={handleLogout} className="px-5 py-2 font-semibold text-black transition-colors rounded-full bg-aqua hover:bg-white text-sm">
-            Logout
-          </button>
+          <button onClick={handleLogout} className="px-5 py-2 font-semibold text-black transition-colors rounded-full bg-aqua hover:bg-white text-sm">Logout</button>
         ) : (
-          <Link to="/sign-in" className="px-5 py-2 font-semibold text-black transition-colors rounded-full bg-aqua hover:bg-white text-sm">
-            Login
-          </Link>
+          <Link to="/sign-in" className="px-5 py-2 font-semibold text-black transition-colors rounded-full bg-aqua hover:bg-white text-sm">Login</Link>
         )}
       </li>
     </ul>
   );
 }
+
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   return (
     <div className="fixed inset-x-0 z-50 w-full backdrop-blur-lg bg-primary/40">
       <div className="mx-auto c-space max-w-7xl">
         <div className="flex items-center justify-between py-2 sm:py-0">
-          <Link
-            to="/"
-            className="text-xl font-bold transition-colors text-neutral-400 hover:text-white"
-          >
-            ThinkRiot
-          </Link>
-          <button
-            onClick={() => setIsOpen(!isOpen)}
-            className="flex cursor-pointer text-neutral-400 hover:text-white focus:outline-none sm:hidden"
-          >
-            <img
-              src={isOpen ? "assets/close.svg" : "assets/menu.svg"}
-              className="w-6 h-6"
-              alt="toggle"
-            />
+          <Link to="/" className="text-xl font-bold transition-colors text-neutral-400 hover:text-white">ThinkRiot</Link>
+          <button onClick={() => setIsOpen(!isOpen)} className="flex cursor-pointer text-neutral-400 hover:text-white focus:outline-none sm:hidden">
+            <img src={isOpen ? "assets/close.svg" : "assets/menu.svg"} className="w-6 h-6" alt="toggle"/>
           </button>
           <nav className="hidden sm:flex">
             <Navigation />

@@ -1,5 +1,3 @@
-import React from 'react';
-
 const Header = ({ topic, sessionDuration, canEndDebate, onEndDebate, isScoring }) => {
   return (
     <header className="h-16 border-b border-[#1f1f1f] flex items-center justify-between px-8 bg-[#050505]/80 backdrop-blur-md z-10 sticky top-0">

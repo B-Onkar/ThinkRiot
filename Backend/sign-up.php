@@ -56,13 +56,14 @@ try {
 
     // Hash the password
     $passwordHash = password_hash($password, PASSWORD_BCRYPT);
+    $sessionToken = bin2hex(random_bytes(32));
 
     // Insert the new user
     $result = neon_query(
-        "INSERT INTO users (full_name, email, username, password_hash)
-         VALUES ($1, $2, $3, $4)
-         RETURNING id, full_name, email, username, created_at",
-        [$fullName, $email, $username, $passwordHash]
+        "INSERT INTO users (full_name, email, username, password_hash, session_token)
+         VALUES ($1, $2, $3, $4, $5)
+         RETURNING id, full_name, email, username, session_token, created_at",
+        [$fullName, $email, $username, $passwordHash, $sessionToken]
     );
 
     $user = $result['rows'][0] ?? null;

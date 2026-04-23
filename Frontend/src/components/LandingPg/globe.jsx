@@ -3,7 +3,6 @@
 import createGlobe from "cobe";
 import { useMotionValue, useSpring } from "motion/react";
 import { useEffect, useRef } from "react";
-
 import { twMerge } from "tailwind-merge";
 
 const MOVEMENT_DAMPING = 1400;
@@ -27,7 +26,7 @@ const GLOBE_CONFIG = {
   ],
 };
 
-export function Globe({ className, config = GLOBE_CONFIG }) {
+const Globe = ({ className, config = GLOBE_CONFIG }) => {
   let phi = 0;
   let width = 0;
   const canvasRef = useRef(null);
@@ -111,3 +110,5 @@ export function Globe({ className, config = GLOBE_CONFIG }) {
     </div>
   );
 }
+
+export default Globe;

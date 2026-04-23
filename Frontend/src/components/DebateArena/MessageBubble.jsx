@@ -1,5 +1,3 @@
-import React from 'react';
-
 const MessageBubble = ({ msg, onEdit, onCopy, onPlay, onRegenerate, isSpeakingId, currentPlayingId }) => {
   const isPlaying = currentPlayingId === msg.id;
 

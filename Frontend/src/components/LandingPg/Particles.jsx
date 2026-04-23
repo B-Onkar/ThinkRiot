@@ -39,18 +39,18 @@ function hexToRgb(hex) {
   return [red, green, blue];
 }
 
-export const Particles = ({
-  className = "",
-  quantity = 100,
-  staticity = 50,
-  ease = 50,
-  size = 0.4,
-  refresh = false,
-  color = "#ffffff",
-  vx = 0,
-  vy = 0,
-  ...props
-}) => {
+const Particles = ({
+    className = "",
+    quantity = 100,
+    staticity = 50,
+    ease = 50,
+    size = 0.4,
+    refresh = false,
+    color = "#ffffff",
+    vx = 0,
+    vy = 0,
+    ...props
+  }) => {
   const canvasRef = useRef(null);
   const canvasContainerRef = useRef(null);
   const context = useRef(null);
@@ -221,6 +221,7 @@ export const Particles = ({
       const remapClosestEdge = parseFloat(
         remapValue(closestEdge, 0, 20, 0, 1).toFixed(2)
       );
+
       if (remapClosestEdge > 1) {
         circle.alpha += 0.02;
         if (circle.alpha > circle.targetAlpha) {
@@ -229,6 +230,7 @@ export const Particles = ({
       } else {
         circle.alpha = circle.targetAlpha * remapClosestEdge;
       }
+      
       circle.x += circle.dx + vx;
       circle.y += circle.dy + vy;
       circle.translateX +=
@@ -268,3 +270,5 @@ export const Particles = ({
     </div>
   );
 };
+
+export default Particles;

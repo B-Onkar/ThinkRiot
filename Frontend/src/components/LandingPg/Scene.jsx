@@ -27,7 +27,7 @@ function Particles() {
   );
 }
 
-export default function Scene() {
+const Scene = () => {
   return (
     <div className="absolute inset-0">
       <Canvas>
@@ -36,3 +36,5 @@ export default function Scene() {
     </div>
   );
 }
+
+export default Scene;
