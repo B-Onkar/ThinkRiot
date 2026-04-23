@@ -1,5 +1,6 @@
 import { twMerge } from "tailwind-merge";
-export default function Marquee({
+
+const Marquee = ({
   className,
   reverse = false,
   pauseOnHover = false,
@@ -7,7 +8,7 @@ export default function Marquee({
   vertical = false,
   repeat = 4,
   ...props
-}) {
+}) => {
   return (
     <div
       {...props}
@@ -38,3 +39,5 @@ export default function Marquee({
     </div>
   );
 }
+
+export default Marquee;

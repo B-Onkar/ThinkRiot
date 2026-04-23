@@ -51,7 +51,7 @@ let msgIdCounter = 0;
 const genId = () => `msg-${Date.now()}-${++msgIdCounter}`;
 
 // ─── Main Component ────────────────────────────────────────
-export default function DebateArena() {
+const DebateArena = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { topic: initialTopic, opponent: initialOpponent, voiceName: initialVoice } = location.state || {};
@@ -364,7 +364,7 @@ export default function DebateArena() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
+          'Authorization': `Bearer ${user?.session_token || ''}`,
           'HTTP-Referer': window.location.origin,
           'X-Title': 'ThinkRiot Debate'
         },
@@ -416,30 +416,7 @@ export default function DebateArena() {
 
       // Finalize
       const finalTimestamp = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
-      let finalContent = assistantContent || '⚠️ No response received from the model.';
-      
-      // Check for Off-Topic tag
-      const isOffTopic = finalContent.includes('[OFF_TOPIC]');
-      if (isOffTopic) {
-        finalContent = finalContent.replace('[OFF_TOPIC]', '').trim();
-        setWarningCount(prev => {
-          const newCount = prev + 1;
-          if (newCount >= 3) {
-            setTimeout(() => {
-              const ts = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
-              setMessages(m => [...m, {
-                id: genId(),
-                role: 'ai',
-                content: "You have been warned 3 times. This debate is now terminated for being off-topic.",
-                timestamp: ts
-              }]);
-              setTimeout(handleEndDebate, 3000);
-            }, 1000);
-          }
-          return newCount;
-        });
-      }
-
+      const finalContent = assistantContent || 'The opponent remained silent.';
       setMessages(prev => {
         const updated = [...prev];
         updated[updated.length - 1] = {
@@ -456,6 +433,17 @@ export default function DebateArena() {
       if (assistantContent) saveMessageToDB('ai', assistantContent, currentChat.modelName, finalTimestamp);
     } catch (error) {
       if (error.name === 'AbortError') return;
+      console.error(error);
+      setMessages(prev => {
+        const updated = [...prev];
+        updated[updated.length - 1] = {
+          ...updated[updated.length - 1],
+          content: `The opponent remained silent.`,
+          timestamp: new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }),
+          isGenerating: false
+        };
+        return updated;
+      });
       console.error('Silent API Error:', error);
       // We don't show the error to the user. 
       // The timeout started by startGenerationTimeout() will handle it after 1 minute.
@@ -518,7 +506,7 @@ export default function DebateArena() {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
+            'Authorization': `Bearer ${user?.session_token || ''}`,
             'HTTP-Referer': window.location.origin,
             'X-Title': 'ThinkRiot Debate'
           },
@@ -556,7 +544,7 @@ export default function DebateArena() {
         }
 
         const ts = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
-        const finalContent = content || '⚠️ No response';
+        const finalContent = content || 'The opponent remained silent.';
         setMessages([{
           ...aiPlaceholder,
           content: finalContent,
@@ -568,6 +556,13 @@ export default function DebateArena() {
         if (content) saveMessageToDB('ai', content, currentChat.modelName, ts);
       } catch (error) {
         if (error.name !== 'AbortError') {
+          console.error(error);
+          setMessages([{
+            ...aiPlaceholder,
+            content: `The opponent remained silent.`,
+            timestamp: new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }),
+            isGenerating: false
+          }]);
           console.error('Silent API Error (Opening):', error);
         }
       } finally {
@@ -648,7 +643,7 @@ export default function DebateArena() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
+          'Authorization': `Bearer ${user?.session_token || ''}`,
           'HTTP-Referer': window.location.origin,
           'X-Title': 'ThinkRiot Debate'
         },
@@ -692,10 +687,20 @@ export default function DebateArena() {
         return updated;
       });
 
-      // Save regenerated AI message to DB
       if (content) saveMessageToDB('ai', content, currentChat?.modelName, ts);
     } catch (error) {
       if (error.name !== 'AbortError') {
+        console.error(error);
+        setMessages(prev => {
+          const updated = [...prev];
+          updated[updated.length - 1] = {
+            ...updated[updated.length - 1],
+            content: `The opponent remained silent.`,
+            timestamp: new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }),
+            isGenerating: false
+          };
+          return updated;
+        });
         console.error('Silent API Error (Regenerate):', error);
       }
     } finally {
@@ -981,3 +986,5 @@ export default function DebateArena() {
     </div>
   );
 }
+
+export default DebateArena;

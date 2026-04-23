@@ -1,7 +1,8 @@
 import { useState } from "react";
 import emailjs from "@emailjs/browser";
 import Alert from "../../components/LandingPg/Alert";
-import { Particles } from "../../components/LandingPg/Particles";
+import Particles from "../../components/LandingPg/Particles";
+
 const Contact = () => {
   const [formData, setFormData] = useState({
     name: "",
@@ -12,9 +13,11 @@ const Contact = () => {
   const [showAlert, setShowAlert] = useState(false);
   const [alertType, setAlertType] = useState("success");
   const [alertMessage, setAlertMessage] = useState("");
+
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
+
   const showAlertMessage = (type, message) => {
     setAlertType(type);
     setAlertMessage(message);
@@ -23,6 +26,7 @@ const Contact = () => {
       setShowAlert(false);
     }, 5000);
   };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsLoading(true);
@@ -44,12 +48,14 @@ const Contact = () => {
       setIsLoading(false);
       setFormData({ name: "", email: "", message: "" });
       showAlertMessage("success", "You message has been sent!");
-    } catch (error) {
+    } 
+    catch (error) {
       setIsLoading(false);
       console.log(error);
       showAlertMessage("danger", "Somthing went wrong!");
     }
   };
+
   return (
     <section className="relative flex items-center c-space section-spacing">
       <Particles
@@ -70,9 +76,7 @@ const Contact = () => {
         </div>
         <form className="w-full" onSubmit={handleSubmit}>
           <div className="mb-5">
-            <label htmlFor="name" className="feild-label">
-              Full Name
-            </label>
+            <label htmlFor="name" className="feild-label">Full Name</label>
             <input
               id="name"
               name="name"
@@ -86,9 +90,7 @@ const Contact = () => {
             />
           </div>
           <div className="mb-5">
-            <label htmlFor="email" className="feild-label">
-              Email
-            </label>
+            <label htmlFor="email" className="feild-label">Email</label>
             <input
               id="email"
               name="email"
@@ -102,9 +104,7 @@ const Contact = () => {
             />
           </div>
           <div className="mb-5">
-            <label htmlFor="message" className="feild-label">
-              Message
-            </label>
+            <label htmlFor="message" className="feild-label">Message</label>
             <textarea
               id="message"
               name="message"
@@ -117,23 +117,25 @@ const Contact = () => {
               onChange={handleChange}
               required
             />
-            {/*     relative h-full w-64 cursor-pointer overflow-hidden 
-    relative h-full w-64 cursor-pointer overflow-hidden 
-    rounded-2xl p-5 
-    bg-aqua/10 backdrop-blur-md
-    border border-aqua/20
-    shadow-[0_0_30px_rgba(51,194,204,0.08)]
-    transition-all duration-300
-    hover:bg-aqua/15 
-    hover:border-aqua/40
-    hover:shadow-[0_0_40px_rgba(51,194,204,0.25)]
-    hover:-translate-y-2 */}
+            {/*
+              relative h-full w-64 cursor-pointer overflow-hidden 
+              relative h-full w-64 cursor-pointer overflow-hidden 
+              rounded-2xl p-5 
+              bg-aqua/10 backdrop-blur-md
+              border border-aqua/20
+              shadow-[0_0_30px_rgba(51,194,204,0.08)]
+              transition-all duration-300
+              hover:bg-aqua/15 
+              hover:border-aqua/40
+              hover:shadow-[0_0_40px_rgba(51,194,204,0.25)]
+              hover:-translate-y-2
+            */}
           </div>
           <button
             type="submit"
             className="w-full px-1 py-3 text-lg text-center rounded-md cursor-pointer border border-aqua/20 bg-aqua/10 backdrop-blur-md  hover:bg-aqua/15 
-    hover:border-aqua/40
-    hover:shadow-[0_0_40px_rgba(51,194,204,0.25)] hover-animation"
+            hover:border-aqua/40
+            hover:shadow-[0_0_40px_rgba(51,194,204,0.25)] hover-animation"
           >
             {!isLoading ? "Send" : "Sending..."}
           </button>

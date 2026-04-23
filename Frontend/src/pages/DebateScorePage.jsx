@@ -1,4 +1,3 @@
-import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Trophy, ArrowLeft, AlertTriangle, Flame, Target, Brain, MessageSquare, Heart, Shield } from 'lucide-react';
@@ -36,7 +35,7 @@ const ScoreBar = ({ label, userScore, aiScore, icon: Icon, weight }) => (
   </div>
 );
 
-export default function DebateScorePage() {
+const DebateScorePage = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { scores, topic, modelName } = location.state || {};
@@ -319,3 +318,5 @@ export default function DebateScorePage() {
     </div>
   );
 }
+
+export default DebateScorePage;

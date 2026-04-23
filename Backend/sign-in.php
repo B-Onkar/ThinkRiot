@@ -43,8 +43,12 @@ try {
         exit();
     }
 
+    $sessionToken = bin2hex(random_bytes(32));
+    neon_query("UPDATE users SET session_token = $1 WHERE id = $2", [$sessionToken, $user['id']]);
+
     // Remove password_hash from response
     unset($user['password_hash']);
+    $user['session_token'] = $sessionToken;
 
     http_response_code(200);
     echo json_encode([

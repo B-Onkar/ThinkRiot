@@ -1,6 +1,6 @@
 import { useRef } from "react";
-import { Globe } from "../../components/LandingPg/globe";
-import { Frameworks } from "../../components/LandingPg/Frameworks";
+import Globe from "../../components/LandingPg/globe";
+import Frameworks from "../../components/LandingPg/Frameworks";
 
 const About = () => {
   const grid2Container = useRef();
@@ -26,9 +26,7 @@ const About = () => {
         <div className="grid-black-color grid-2 min-h-[592px]">
           <div className="z-10 w-[50%]">
             <p className="headtext">Global Arena</p>
-            <p className="subtext">
-              Debate anyone, anytime, anywhere in the world. Our decentralized infrastructure ensures lightning-fast response times for a seamless verbal sparring experience.
-            </p>
+            <p className="subtext">Debate anyone, anytime, anywhere in the world. Our decentralized infrastructure ensures lightning-fast response times for a seamless verbal sparring experience.</p>
           </div>
           <figure className="absolute scale-150 left-[30%] top-[30%]">
             <Globe />
@@ -38,9 +36,7 @@ const About = () => {
         <div className="grid-default-color grid-5 relative md:w-[1160px]">
           <div className="z-10 w-[50%]">
             <p className="headText">Powered By</p>
-            <p className="subtext">
-              Built with a state-of-the-art stack: Whisper AI for transcription, GPT-4o for nuanced debating, and React + Three.js for a stunning, responsive frontend experience.
-            </p>
+            <p className="subtext">Built with a state-of-the-art stack: Whisper AI for transcription, GPT-4o for nuanced debating, and React + Three.js for a stunning, responsive frontend experience.</p>
           </div>
           <div className="absolute inset-y-0 md:inset-y-9 w-full h-full start-[50%] md:scale-125">
             <Frameworks />

@@ -27,12 +27,12 @@ const ParallaxBackground = () => {
         <motion.div
           className="absolute inset-0"
           style={{
-            backgroundImage: "url(/assets/)",
+            backgroundImage: "url(/assets/mountain-3.png)",
             backgroundPosition: "bottom",
             backgroundSize: "cover",
             y: mountain3Y,
           }}
-        />
+          />
         {/* Planets (Hidden or No Image) */}
         <motion.div
           className="absolute inset-0"
@@ -42,12 +42,12 @@ const ParallaxBackground = () => {
             backgroundSize: "cover",
             x: planetsX,
           }}
-        />
+          />
         {/* Mountain Layer 2 */}
         <motion.div
           className="absolute inset-0"
           style={{
-            backgroundImage: "url(/assets/)",
+          backgroundImage: "url(/assets/mountain-2.png)",
             backgroundPosition: "bottom",
             backgroundSize: "cover",
             y: mountain2Y,
@@ -57,7 +57,7 @@ const ParallaxBackground = () => {
         <motion.div
           className="absolute inset-0"
           style={{
-            backgroundImage: "url(/assets/)",
+            backgroundImage: "url(/assets/mountain-1.png)",
             backgroundPosition: "bottom",
             backgroundSize: "cover",
             y: mountain1Y,

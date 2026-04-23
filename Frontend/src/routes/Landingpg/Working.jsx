@@ -1,4 +1,5 @@
-import { Timeline } from "../../components/LandingPg/Timeline";
+import Timeline from "../../components/LandingPg/Timeline";
+
 const working = [
   {
     title: "Concept & Vision",
@@ -37,6 +38,7 @@ const working = [
     ],
   },
 ];
+
 const Working = () => {
   return (
     <section className="c-space section-spacing" id="working">

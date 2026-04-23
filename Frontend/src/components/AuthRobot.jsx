@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import Spline from "@splinetool/react-spline";
 
-const AuthRobot = () => {
+const AuthRobot = ({ onLoad }) => {
   useEffect(() => {
     const errorHandler = (event) => {
       if (
@@ -20,7 +20,10 @@ const AuthRobot = () => {
   return (
     <div className="w-full h-screen">
       {/* <div className="w-full h-full"> */}
-      <Spline scene="https://prod.spline.design/4eMiESQHbxEKNTvg/scene.splinecode"/>
+      <Spline 
+        scene="https://prod.spline.design/4eMiESQHbxEKNTvg/scene.splinecode"
+        onLoad={onLoad}
+      />
       {/* </div> */}
     </div>
   );

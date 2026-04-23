@@ -100,12 +100,8 @@ const Debate = () => {
                 <div className="max-w-4xl mx-auto">
                   <div className="text-center mb-8">
                     <h2 className="text-heading text-white mb-3 flex items-center justify-center gap-3">
-                      <Volume2 className="w-7 h-7 text-aqua" />
-                      Choose AI Voice
-                    </h2>
-                    <p className="subtext max-w-2xl mx-auto">
-                      Select the text-to-speech voice for your AI opponent. This voice will be used when auto-play is enabled.
-                    </p>
+                      <Volume2 className="w-7 h-7 text-aqua" />Choose AI Voice</h2>
+                    <p className="subtext max-w-2xl mx-auto">Select the text-to-speech voice for your AI opponent. This voice will be used when auto-play is enabled.</p>
                   </div>
 
                   <div className="max-w-xl mx-auto">
@@ -135,9 +131,7 @@ const Debate = () => {
                       onClick={() => previewVoice(selectedVoice)}
                       className="mt-4 w-full py-3 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 rounded-xl text-white/70 hover:text-white transition-all text-sm font-medium flex items-center justify-center gap-2"
                     >
-                      <Volume2 className="w-4 h-4" />
-                      Preview Voice
-                    </button>
+                      <Volume2 className="w-4 h-4" />Preview Voice</button>
                   </div>
                 </div>
               </section>
