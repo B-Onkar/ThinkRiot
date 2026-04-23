@@ -84,6 +84,7 @@ const DebateArena = () => {
 
   // API
   const [isGenerating, setIsGenerating] = useState(false);
+  const [warningCount, setWarningCount] = useState(0);
 
   // Timer
   const [sessionDuration, setSessionDuration] = useState('00:00');
@@ -93,6 +94,7 @@ const DebateArena = () => {
   const recognitionRef = useRef(null);
   const lastSpokenIndexRef = useRef(-1);
   const abortControllerRef = useRef(null);
+  const generationTimeoutRef = useRef(null);
 
   // ─── Current Chat helpers ───────────────────────────────
   const currentChat = chats.find(c => c.id === currentChatId);
@@ -329,6 +331,7 @@ const DebateArena = () => {
     setMessages(prev => [...prev, userMsg, aiPlaceholder]);
     setInputValue('');
     setIsGenerating(true);
+    startGenerationTimeout();
 
     // Save user message to DB
     saveMessageToDB('human', trimmed, '', timestamp);
@@ -337,7 +340,14 @@ const DebateArena = () => {
     const apiMessages = [
       {
         role: 'system',
-        content: `You're in a casual but sharp debate on: "${currentChat.topic}". Reply like a real person would in a verbal debate — keep it short (3-5 sentences max), punchy, and conversational. No essays, no bullet points. Use natural language, challenge the other side directly, and throw in rhetorical questions when it fits. Sound human, not like an AI.`
+        content: `You're in a casual but sharp debate on: "${currentChat.topic}". 
+        
+        CRITICAL RULE: If the user's latest message is COMPLETELY IRRELEVANT or OFF-TOPIC (meaning it has nothing to do with the debate topic), you MUST:
+        1. Start your response with the exact tag: [OFF_TOPIC]
+        2. Give a sharp, firm warning to the user to stay on topic.
+        3. Do NOT engage with the off-topic content.
+        
+        Otherwise, if they ARE on topic, reply like a real person would in a verbal debate — keep it short (3-5 sentences max), punchy, and conversational. No essays, no bullet points. Challenge them directly. Sound human, not like an AI.`
       },
       ...messages.map(m => ({
         role: m.role === 'human' ? 'user' : 'assistant',
@@ -413,7 +423,8 @@ const DebateArena = () => {
           ...updated[updated.length - 1],
           content: finalContent,
           timestamp: finalTimestamp,
-          isGenerating: false
+          isGenerating: false,
+          isWarning: isOffTopic
         };
         return updated;
       });
@@ -433,8 +444,12 @@ const DebateArena = () => {
         };
         return updated;
       });
+      console.error('Silent API Error:', error);
+      // We don't show the error to the user. 
+      // The timeout started by startGenerationTimeout() will handle it after 1 minute.
     } finally {
-      setIsGenerating(false);
+      // Note: We don't set isGenerating(false) here because if it's an error, 
+      // we want to stay in "Thinking" state until the timeout hits.
       abortControllerRef.current = null;
     }
   }, [inputValue, isGenerating, currentChat, messages, isListening]);
@@ -473,6 +488,7 @@ const DebateArena = () => {
       };
       setMessages([aiPlaceholder]);
       setIsGenerating(true);
+      startGenerationTimeout();
 
       const apiMessages = [
         {
@@ -523,7 +539,7 @@ const DebateArena = () => {
                   isGenerating: true
                 }]);
               }
-            } catch (e) {}
+            } catch (e) { }
           }
         }
 
@@ -547,9 +563,10 @@ const DebateArena = () => {
             timestamp: new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }),
             isGenerating: false
           }]);
+          console.error('Silent API Error (Opening):', error);
         }
       } finally {
-        setIsGenerating(false);
+        // We stay in "isGenerating" if it's an error so the timeout can fire
         abortControllerRef.current = null;
       }
     }
@@ -605,6 +622,7 @@ const DebateArena = () => {
       isGenerating: true
     };
     setMessages(prev => [...prev, aiPlaceholder]);
+    startGenerationTimeout();
 
     const apiMessages = [
       {
@@ -658,7 +676,7 @@ const DebateArena = () => {
                 return updated;
               });
             }
-          } catch (e) {}
+          } catch (e) { }
         }
       }
 
@@ -683,9 +701,9 @@ const DebateArena = () => {
           };
           return updated;
         });
+        console.error('Silent API Error (Regenerate):', error);
       }
     } finally {
-      setIsGenerating(false);
       abortControllerRef.current = null;
     }
   };
@@ -818,6 +836,38 @@ const DebateArena = () => {
     }
   };
 
+  // ─── Graceful Failure Helper ────────────────────────────
+  const startGenerationTimeout = useCallback(() => {
+    if (generationTimeoutRef.current) clearTimeout(generationTimeoutRef.current);
+    generationTimeoutRef.current = setTimeout(() => {
+      if (isGenerating) {
+        const ts = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+        const surrenderMsg = "The system is unable to formulate a counterargument to your point. You have won this round.";
+        
+        setMessages(prev => {
+          const updated = [...prev];
+          if (updated.length > 0 && updated[updated.length - 1].isGenerating) {
+            updated[updated.length - 1] = {
+              ...updated[updated.length - 1],
+              content: surrenderMsg,
+              timestamp: ts,
+              isGenerating: false
+            };
+          }
+          return updated;
+        });
+        
+        setIsGenerating(false);
+        if (abortControllerRef.current) abortControllerRef.current.abort();
+        
+        // Auto-end debate after a short delay so they can read the message
+        setTimeout(() => {
+          handleEndDebate();
+        }, 3000);
+      }
+    }, 60000); // 1 minute
+  }, [isGenerating, handleEndDebate, setMessages, handleEndDebate]);
+
   // ─── Helper: save message to DB ─────────────────────────
   const saveMessageToDB = useCallback((role, content, model, timestamp) => {
     const chat = chats.find(c => c.id === currentChatId);
@@ -877,6 +927,7 @@ const DebateArena = () => {
           canEndDebate={hasUserInput}
           onEndDebate={handleEndDebate}
           isScoring={isScoringDebate}
+          warningCount={warningCount}
         />
 
         {/* Opening Statement Selector */}

@@ -51,6 +51,9 @@ $model    = trim($input['model'] ?? 'google/gemma-3-27b-it:free');
 if (empty($messages) || empty($topic)) {
     http_response_code(400);
     echo json_encode(["success" => false, "message" => "topic and messages are required"]);
+if (!$userId || empty($messages) || empty($topic)) {
+    http_response_code(400);
+    echo json_encode(["success" => false, "message" => "user_id, topic, and messages are required"]);
     exit();
 }
 
@@ -205,6 +208,68 @@ if (!$scores) {
     error_log("All scoring attempts failed. Errors: " . print_r($allErrors, true));
     http_response_code(500);
     echo json_encode(["success" => false, "message" => "All scoring attempts failed.", "errors" => $allErrors]);
+// Call OpenRouter API for scoring
+$apiKey = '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';
+$apiUrl = 'https://openrouter.ai/api/v1/chat/completions';
+
+$apiBody = json_encode([
+    "model" => $model,
+    "messages" => [
+        ["role" => "system", "content" => "You are a precise debate scoring judge AI. Always respond with valid JSON only."],
+        ["role" => "user", "content" => $scoringPrompt]
+    ],
+    "temperature" => 0.3,
+    "max_tokens" => 1000,
+]);
+
+$ch = curl_init($apiUrl);
+curl_setopt_array($ch, [
+    CURLOPT_POST           => true,
+    CURLOPT_POSTFIELDS     => $apiBody,
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_HTTPHEADER     => [
+        "Content-Type: application/json",
+        "Authorization: Bearer {$apiKey}",
+        "HTTP-Referer: http://localhost:5173",
+        "X-Title: ThinkRiot Scoring",
+    ],
+    CURLOPT_SSL_VERIFYPEER => false,
+    CURLOPT_SSL_VERIFYHOST => 0,
+    CURLOPT_TIMEOUT        => 60,
+]);
+
+$response = curl_exec($ch);
+$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+$error    = curl_error($ch);
+curl_close($ch);
+
+if ($error) {
+    http_response_code(500);
+    echo json_encode(["success" => false, "message" => "API request failed: " . $error]);
+    exit();
+}
+
+if ($httpCode >= 400) {
+    http_response_code(500);
+    echo json_encode(["success" => false, "message" => "OpenRouter API error ({$httpCode}): " . $response]);
+    exit();
+}
+
+$apiResult = json_decode($response, true);
+$content = $apiResult['choices'][0]['message']['content'] ?? '';
+
+// Extract JSON from the response (handle markdown wrapping)
+$content = trim($content);
+if (strpos($content, '```') !== false) {
+    preg_match('/```(?:json)?\s*([\s\S]*?)\s*```/', $content, $matches);
+    $content = $matches[1] ?? $content;
+}
+
+$scores = json_decode($content, true);
+
+if (!$scores || !isset($scores['user']) || !isset($scores['ai'])) {
+    http_response_code(500);
+    echo json_encode(["success" => false, "message" => "Failed to parse scoring response", "raw" => $content]);
     exit();
 }
 
@@ -218,6 +283,11 @@ $userTotal = round(
     (floatval($userScores['consistency'] ?? 0) * 0.15) +
     (floatval($userScores['persuasiveness'] ?? 0) * 0.20) +
     (floatval($userScores['emotional_control'] ?? 0) * 0.10) -
+    ($userScores['logic'] * 0.30) +
+    ($userScores['evidence'] * 0.25) +
+    ($userScores['consistency'] * 0.15) +
+    ($userScores['persuasiveness'] * 0.20) +
+    ($userScores['emotional_control'] * 0.10) -
     (intval($userScores['fallacies'] ?? 0) * 2),
     1
 );
@@ -228,6 +298,11 @@ $aiTotal = round(
     (floatval($aiScores['consistency'] ?? 0) * 0.15) +
     (floatval($aiScores['persuasiveness'] ?? 0) * 0.20) +
     (floatval($aiScores['emotional_control'] ?? 0) * 0.10) -
+    ($aiScores['logic'] * 0.30) +
+    ($aiScores['evidence'] * 0.25) +
+    ($aiScores['consistency'] * 0.15) +
+    ($aiScores['persuasiveness'] * 0.20) +
+    ($aiScores['emotional_control'] * 0.10) -
     (intval($aiScores['fallacies'] ?? 0) * 2),
     1
 );
@@ -259,6 +334,12 @@ try {
             intval($userScores['fallacies'] ?? 0), $userTotal,
             floatval($aiScores['logic'] ?? 0), floatval($aiScores['evidence'] ?? 0), floatval($aiScores['consistency'] ?? 0),
             floatval($aiScores['persuasiveness'] ?? 0), floatval($aiScores['emotional_control'] ?? 0),
+            $debateId ?: null, $userId,
+            $userScores['logic'], $userScores['evidence'], $userScores['consistency'],
+            $userScores['persuasiveness'], $userScores['emotional_control'],
+            intval($userScores['fallacies'] ?? 0), $userTotal,
+            $aiScores['logic'], $aiScores['evidence'], $aiScores['consistency'],
+            $aiScores['persuasiveness'], $aiScores['emotional_control'],
             intval($aiScores['fallacies'] ?? 0), $aiTotal,
             $scores['winner'], $scores['feedback'] ?? ''
         ]

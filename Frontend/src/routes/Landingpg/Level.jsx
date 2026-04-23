@@ -1,18 +1,32 @@
 import { useState, useEffect } from 'react';
-import { LockKeyhole, ShieldCheck, Flame, Medal, Target, Sparkles } from 'lucide-react';
+import { LockKeyhole, ShieldCheck, Flame, Medal, Target, Sparkles, Crown } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 
-const rankings = Array.from({ length: 99 }, (_, i) => ({
-  rank: i + 1,
+const mockRankings = Array.from({ length: 98 }, (_, i) => ({
   name: `Player ${i + 1}`,
-  score: Math.floor(Math.random() * 1000) + 500,
+  score: Math.floor(Math.random() * 10000) + 500,
   avatar: `https://api.dicebear.com/7.x/lorelei/svg?seed=${i}`,
 }));
+
+// Add current user to rankings
+const rankings = [
+  { name: "You", score: 75000, avatar: "https://api.dicebear.com/7.x/lorelei/svg?seed=Felix" },
+  ...mockRankings
+].sort((a, b) => b.score - a.score).map((p, i) => ({ ...p, rank: i + 1 }));
 
 const Level = () => {
   const navigate = useNavigate();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+
+  // Detect mobile for leaderboard optimization
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 1024);
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   // Check actual auth state from localStorage
   useEffect(() => {
@@ -48,8 +62,34 @@ const Level = () => {
   return (
     <section className="c-space section-spacing pb-20 relative" id="level">
       {/* Background ambient glows matching Hero/About */}
-      <div className="absolute top-0 right-1/4 w-96 h-96 bg-aqua/20 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-0 left-1/4 w-96 h-96 bg-aqua/10 rounded-full blur-[120px] pointer-events-none" />
+      <motion.div
+        animate={{
+          scale: [1, 1.2, 1],
+          opacity: [0.1, 0.3, 0.1],
+          x: [0, 50, 0],
+          y: [0, 30, 0]
+        }}
+        transition={{
+          duration: 10,
+          repeat: Infinity,
+          ease: "easeInOut"
+        }}
+        className="absolute top-0 right-1/4 w-96 h-96 bg-aqua/20 rounded-full blur-[120px] pointer-events-none"
+      />
+      <motion.div
+        animate={{
+          scale: [1.2, 1, 1.2],
+          opacity: [0.05, 0.2, 0.05],
+          x: [0, -50, 0],
+          y: [0, 30, 0]
+        }}
+        transition={{
+          duration: 15,
+          repeat: Infinity,
+          ease: "easeInOut"
+        }}
+        className="absolute bottom-0 left-1/4 w-96 h-96 bg-aqua/10 rounded-full blur-[120px] pointer-events-none"
+      />
 
       <motion.div
         initial="hidden"
@@ -58,8 +98,12 @@ const Level = () => {
         variants={containerVariants}
         className="text-center lg:text-left mb-12"
       >
-        <h2 className="text-heading flex items-center justify-center lg:justify-start gap-3">Rankings & Progression</h2>
-        <p className="subtext mt-4 max-w-2xl mx-auto lg:mx-0">Climb the global leaderboard by outsmarting AI opponents. Earn experience, build your streak, and unlock exclusive debater badges.</p>
+        <h2 className="text-heading flex items-center justify-center lg:justify-start gap-3">
+          Rankings & Progression
+        </h2>
+        <p className="subtext mt-4 max-w-2xl mx-auto lg:mx-0">
+          Climb the global leaderboard by outsmarting AI opponents. Earn experience, build your streak, and unlock exclusive debater badges.
+        </p>
       </motion.div>
 
       <div className="relative min-h-[600px]">
@@ -85,6 +129,7 @@ const Level = () => {
 
                 const heightClass = isFirst ? 'h-[100%]' : isSecond ? 'h-[80%]' : 'h-[65%]';
                 const bgClass = 'bg-gradient-to-t from-aqua/20 to-aqua/5 border-aqua/30 shadow-[0_0_30px_rgba(51,194,204,0.15)]';
+
                 const rankColor = isFirst ? 'text-aqua' : isSecond ? 'text-neutral-300' : 'text-neutral-400';
 
                 return (
@@ -109,7 +154,11 @@ const Level = () => {
             </motion.div>
 
             {/* User Stats Mini-Dashboard */}
-            <motion.div variants={itemVariants} className="bg-aqua/10 rounded-2xl p-6 sm:p-8 relative overflow-hidden group border border-aqua/20 backdrop-blur-md">
+            <motion.div
+              variants={itemVariants}
+              whileHover={{ y: -5, boxShadow: "0 0 30px rgba(51,194,204,0.2)" }}
+              className="bg-aqua/10 rounded-2xl p-6 sm:p-8 relative overflow-hidden group border border-aqua/20 backdrop-blur-md transition-all duration-300"
+            >
               <div className="absolute top-0 right-0 w-48 h-48 bg-white/10 rounded-full blur-[60px] pointer-events-none" />
 
               <div className="flex flex-col sm:flex-row items-center gap-6 relative z-10">
@@ -129,15 +178,22 @@ const Level = () => {
                   <div className="mt-4 w-full">
                     <div className="flex justify-between items-end mb-2">
                       <span className="text-xs font-medium text-white/70 tracking-wider uppercase">Level Progress</span>
-                      <span className="text-xs font-bold text-white">7,500 / 10,000 XP</span>
+                      <span className="text-xs font-bold text-white">75,000 / 100,000 XP</span>
                     </div>
-                    <div className="w-full h-2.5 bg-black/30 rounded-full overflow-hidden border border-white/10">
+                    <div className="w-full h-2.5 bg-black/30 rounded-full overflow-hidden border border-white/10 relative">
                       <motion.div
                         initial={{ width: 0 }}
                         animate={{ width: isLoggedIn ? '75%' : 0 }}
                         transition={{ duration: 1.5, ease: "easeOut" }}
-                        className="h-full bg-aqua shadow-[0_0_15px_rgba(51,194,204,0.5)]"
-                      />
+                        className="h-full bg-aqua shadow-[0_0_15px_rgba(51,194,204,0.5)] relative overflow-hidden"
+                      >
+                        {/* Progress bar shimmer */}
+                        <motion.div
+                          animate={{ x: ['-100%', '200%'] }}
+                          transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+                          className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent"
+                        />
+                      </motion.div>
                     </div>
                   </div>
                 </div>
@@ -168,26 +224,97 @@ const Level = () => {
             <div className="bg-aqua/10 rounded-2xl p-6 flex flex-col h-full border border-aqua/20 backdrop-blur-md relative overflow-hidden">
               <div className="absolute top-0 right-0 w-32 h-32 bg-aqua/10 rounded-full blur-[40px] pointer-events-none" />
 
-              <h3 className="text-2xl font-bold mb-6 flex items-center gap-3 text-white">Global Ranks</h3>
+              <h3 className="text-2xl font-bold mb-6 flex items-center gap-3 text-white">
+                Global Ranks
+              </h3>
 
-              <div className="flex flex-col gap-3 overflow-y-auto   pr-2 relative z-10 flex-1">
-                {isLoggedIn && rankings.map((item, index) => (
-                  <motion.div
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: Math.min(index * 0.02, 0.5) }}
-                    key={item.rank}
-                    className="group p-3 sm:p-4 flex justify-between items-center bg-aqua/5 hover:bg-aqua/10 rounded-xl border border-aqua/10 hover:border-aqua/30 transition-all duration-300 cursor-pointer"
-                  >
-                    <div className="flex items-center gap-4">
-                      <span className={`w-6 text-center text-sm font-black ${item.rank <= 3 ? 'text-aqua drop-shadow-[0_0_5px_rgba(51,194,204,0.5)]' : 'text-neutral-500'}`}>{item.rank}</span>
-                      <img src={item.avatar} alt={item.name} className="w-10 h-10 rounded-lg object-cover ring-1 ring-white/10 group-hover:ring-aqua/50 transition-all" />
-                      <span className="font-semibold text-white/90 group-hover:text-white transition-colors text-sm sm:text-base">{item.name}</span>
-                    </div>
-                    <span className="font-mono text-xs sm:text-sm font-bold text-aqua/80 bg-aqua/5 px-2 py-1 rounded-md border border-aqua/10">{item.score} <span className="text-[10px] text-aqua/50">XP</span></span>
-                  </motion.div>
-                ))}
+              <div className="flex flex-col gap-3 overflow-y-auto pt-5 pr-2 relative z-10 flex-1">
+                {isLoggedIn && (isMobile ? rankings.slice(0, 10) : rankings).map((item, index) => {
+                  const isFirst = item.rank === 1;
+                  const isSecond = item.rank === 2;
+                  const isThird = item.rank === 3;
+
+                  let specialStyles = "bg-aqua/5 border-aqua/10 hover:border-aqua/30";
+                  let rankColor = "text-neutral-500";
+                  let glowStyle = "";
+
+                  if (isFirst) {
+                    specialStyles = "bg-yellow-500/10 border-yellow-500/30 hover:border-yellow-500/50 shadow-[0_0_15px_rgba(234,179,8,0.1)]";
+                    rankColor = "text-yellow-500 drop-shadow-[0_0_8px_rgba(234,179,8,0.6)]";
+                  } else if (isSecond) {
+                    specialStyles = "bg-slate-300/10 border-slate-300/30 hover:border-slate-300/50 shadow-[0_0_15px_rgba(203,213,225,0.1)]";
+                    rankColor = "text-slate-300 drop-shadow-[0_0_8px_rgba(203,213,225,0.6)]";
+                  } else if (isThird) {
+                    specialStyles = "bg-orange-400/10 border-orange-400/30 hover:border-orange-400/50 shadow-[0_0_15px_rgba(251,146,60,0.1)]";
+                    rankColor = "text-orange-400 drop-shadow-[0_0_8px_rgba(251,146,60,0.6)]";
+                  }
+
+                  return (
+                    <motion.div
+                      initial={{ opacity: 0, x: 20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: Math.min(index * 0.02, 0.5) }}
+                      key={item.rank}
+                      className={`group p-3 sm:p-4 flex justify-between items-center rounded-xl border transition-all duration-300 cursor-pointer ${specialStyles}`}
+                    >
+                      <div className="flex items-center gap-4">
+                        <span className={`w-6 text-center text-sm font-black ${rankColor}`}>
+                          {item.rank}
+                        </span>
+                        <div className="relative">
+                          <img src={item.avatar} alt={item.name} className={`w-10 h-10 rounded-lg object-cover ring-1 transition-all ${isFirst ? 'ring-yellow-500/50' : isSecond ? 'ring-slate-300/50' : isThird ? 'ring-orange-400/50' : 'ring-white/10 group-hover:ring-aqua/50'
+                            }`} />
+                          {isFirst && (
+                            <motion.div
+                              animate={{
+                                y: [-12, -18, -12],
+                                rotate: [0, 5, -5, 0],
+                              }}
+                              transition={{
+                                duration: 2.5,
+                                repeat: Infinity,
+                                ease: "easeInOut"
+                              }}
+                              className="absolute -top-7 left-1/2 -translate-x-1/2 z-20 pointer-events-none"
+                            >
+                              <Crown className="w-5 h-16 text-yellow-400 drop-shadow-[0_0_10px_rgba(250,204,21,0.8)]" />
+                            </motion.div>
+                          )}
+                        </div>
+                        <span className="font-semibold text-white/90 group-hover:text-white transition-colors text-sm sm:text-base">{item.name}</span>
+                      </div>
+                      <span className={`font-mono text-xs sm:text-sm font-bold px-2 py-1 rounded-md border ${isFirst ? 'text-yellow-500/80 bg-yellow-500/5 border-yellow-500/20' :
+                        isSecond ? 'text-slate-300/80 bg-slate-300/5 border-slate-300/20' :
+                          isThird ? 'text-orange-400/80 bg-orange-400/5 border-orange-400/20' :
+                            'text-aqua/80 bg-aqua/5 border-aqua/10'
+                        }`}>
+                        {item.score} <span className="text-[10px] opacity-50">XP</span>
+                      </span>
+                    </motion.div>
+                  );
+                })}
               </div>
+
+              {/* User's own rank at the bottom */}
+              {isLoggedIn && (
+                <div className="mt-4 pt-4 border-t border-white/10 relative z-10">
+                  <div className="p-3 sm:p-4 flex justify-between items-center bg-aqua/20 rounded-xl border border-aqua/40 shadow-[0_0_15px_rgba(51,194,204,0.1)]">
+                    <div className="flex items-center gap-4">
+                      <span className="w-8 text-center text-xs font-black text-aqua">
+                        99+
+                      </span>
+                      <img src="https://api.dicebear.com/7.x/lorelei/svg?seed=Felix" alt="You" className="w-10 h-10 rounded-lg object-cover ring-2 ring-aqua" />
+                      <span className="font-bold text-white text-sm sm:text-base flex items-center gap-2">
+                        You
+
+                      </span>
+                    </div>
+                    <span className="font-mono text-xs sm:text-sm font-bold text-white bg-aqua/30 px-2 py-1 rounded-md border border-aqua/20">
+                      75000 <span className="text-[10px] text-white/50">XP</span>
+                    </span>
+                  </div>
+                </div>
+              )}
             </div>
           </motion.div>
         </motion.div>
@@ -198,60 +325,18 @@ const Level = () => {
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              exit={{ opacity: 0, scale: 1.05, filter: 'blur(20px)' }}
-              transition={{ duration: 0.8, ease: "circOut" }}
-              className="absolute inset-0 z-30 flex items-center justify-center bg-black/40 backdrop-blur-xl rounded-3xl p-4 overflow-hidden"
+              exit={{ opacity: 0 }}
+              className="absolute inset-0 z-30 flex items-center justify-center bg-black/60 backdrop-blur-md rounded-3xl cursor-pointer group"
+              onClick={handleUnlock}
             >
-              {/* Animated background particles/glows for the overlay */}
-              <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-aqua/20 rounded-full blur-[100px] animate-pulse" />
-              <div className="absolute bottom-1/4 right-1/4 w-64 h-64 bg-blue-500/10 rounded-full blur-[100px] animate-pulse delay-1000" />
-
-              <motion.div
-                initial={{ y: 20, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: 0.2, duration: 0.6 }}
-                className="bg-aqua/5 backdrop-blur-2xl p-10 sm:p-12 border border-aqua/20 shadow-[0_0_80px_rgba(51,194,204,0.15)] max-w-md w-full text-center relative overflow-hidden group rounded-[32px]"
-              >
-                {/* Decorative corner glows */}
-                <div className="absolute -top-10 -right-10 w-32 h-32 bg-aqua/10 blur-3xl rounded-full" />
-                <div className="absolute -bottom-10 -left-10 w-32 h-32 bg-blue-500/10 blur-3xl rounded-full" />
-
-                <div className="relative z-10">
-                  <motion.div
-                    animate={{
-                      boxShadow: ["0 0 20px rgba(51,194,204,0.2)", "0 0 40px rgba(51,194,204,0.4)", "0 0 20px rgba(51,194,204,0.2)"]
-                    }}
-                    transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                    className="w-28 h-28 mx-auto bg-black/60 border border-aqua/30 rounded-[2.5rem] flex items-center justify-center mb-8 relative"
-                  >
-                    <LockKeyhole className="w-12 h-12 text-aqua drop-shadow-[0_0_15px_rgba(51,194,204,0.6)]" />
-                    <motion.div
-                      animate={{ scale: [1, 1.1, 1] }}
-                      transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-                      className="absolute -bottom-2 -right-2 w-12 h-12 bg-gradient-to-br from-aqua to-teal-500 rounded-full flex items-center justify-center border-2 border-black shadow-[0_0_20px_rgba(51,194,204,0.4)]"
-                    >
-                      <ShieldCheck className="w-6 h-6 text-black" />
-                    </motion.div>
-                  </motion.div>
-
-                  <h3 className="text-4xl font-black mb-4 text-white tracking-tight uppercase italic">Unlock <span className="text-aqua">Arena</span></h3>
-                  <p className="text-neutral-400 text-sm mb-10 leading-relaxed font-medium">Sign in to secure your entry, climb the ranks, and visualize your evolution in the global arena.</p>
-
-                  <button
-                    onClick={handleUnlock}
-                    className="relative w-full group/btn overflow-hidden rounded-2xl p-[1px] transition-all active:scale-95"
-                  >
-                    <div className="absolute inset-0 bg-gradient-to-r from-aqua/50 via-white to-aqua/50 group-hover:via-white/80 transition-all duration-500" />
-                    <div className="relative bg-aqua text-black py-4 rounded-2xl font-black text-xl flex items-center justify-center gap-3 shadow-[0_0_30px_rgba(51,194,204,0.3)] group-hover/btn:shadow-[0_0_40px_rgba(51,194,204,0.5)] transition-all">
-                      <span>ENTER ARENA</span>
-                      <Sparkles className="w-6 h-6 animate-pulse" />
-
-                      {/* Premium shimmer effect */}
-                      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent -translate-x-full group-hover/btn:animate-[shimmer_1.5s_infinite]" />
-                    </div>
-                  </button>
+              <div className="flex flex-col items-center gap-4 text-center p-8">
+                <div className="w-16 h-16 bg-white/5 border border-white/10 rounded-2xl flex items-center justify-center mb-2 group-hover:scale-110 transition-transform duration-300">
+                  <LockKeyhole className="w-8 h-8 text-aqua" />
                 </div>
-              </motion.div>
+                <p className="text-white/60 text-sm font-medium tracking-wide uppercase">
+                  Login to unlock leaderboard features
+                </p>
+              </div>
             </motion.div>
           )}
         </AnimatePresence>
