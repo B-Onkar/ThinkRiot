@@ -48,6 +48,12 @@ $topic    = trim($input['topic'] ?? '');
 $messages = $input['messages'] ?? [];
 $model    = "gemini-2.5-flash"; // Force Gemini model for scoring regardless of what OpenRouter model the debate used
 
+if (empty($messages) || empty($topic)) {
+    http_response_code(400);
+    echo json_encode(["success" => false, "message" => "topic and messages are required"]);
+    exit();
+}
+
 if (!$userId || empty($messages) || empty($topic)) {
     http_response_code(400);
     echo json_encode(["success" => false, "message" => "user_id, topic, and messages are required"]);
