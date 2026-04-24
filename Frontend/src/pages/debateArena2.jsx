@@ -723,10 +723,10 @@ const DebateArena = () => {
 
   const handleEndDebate = async (retryArg = 0) => {
     if (!hasUserInput) return;
-    
+
     // If called from onClick, retryArg is the event object. Default to 0.
     const retryCount = typeof retryArg === 'number' ? retryArg : 0;
-    
+
     if (retryCount === 0) {
       stopSpeaking();
       if (recognitionRef.current) recognitionRef.current.stop();
@@ -743,7 +743,7 @@ const DebateArena = () => {
           debate_id: chat?.dbId || dbDebateId || null,
           user_id: user?.id || 0,
           topic: chat?.topic || '',
-          model: chat?.model || 'gemini-2.5-flash',
+          model: chat?.model || 'gemini-flash-latest',
           messages: messages.map(m => ({
             role: m.role,
             content: m.content,
@@ -752,7 +752,7 @@ const DebateArena = () => {
       });
 
       if (!res.ok) throw new Error("Network response was not ok");
-      
+
       const data = await res.json();
       if (data.success && data.scores) {
         navigate('/debate/score', {

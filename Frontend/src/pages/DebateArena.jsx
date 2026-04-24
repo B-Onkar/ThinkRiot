@@ -7,7 +7,7 @@ const BACKEND_URL = 'http://localhost:8000/chat.php';
 
 const MODEL_MAP = {
   DeepSeek: 'deepseek-v3.1:671b-cloud',
-  Gemini: 'gemini-2.5-flash',
+  Gemini: 'gemini-flash-latest',
   ChatGPT: 'gpt-oss:120b-cloud',
   Grok: 'gpt-oss:120b-cloud',
   Claude: 'gpt-oss:120b-cloud',
@@ -355,11 +355,10 @@ const DebateArena = () => {
               setAutoSpeak(!autoSpeak);
               if (autoSpeak) { stopSpeaking(); setIsSpeaking(false); }
             }}
-            className={`p-2 rounded-xl transition-all duration-200 ${
-              autoSpeak
-                ? 'bg-aqua/20 text-aqua'
-                : 'bg-white/5 text-neutral-500 hover:text-white'
-            }`}
+            className={`p-2 rounded-xl transition-all duration-200 ${autoSpeak
+              ? 'bg-aqua/20 text-aqua'
+              : 'bg-white/5 text-neutral-500 hover:text-white'
+              }`}
             title={autoSpeak ? 'Auto-speak ON' : 'Auto-speak OFF'}
           >
             {autoSpeak ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
@@ -388,9 +387,8 @@ const DebateArena = () => {
                 )}
 
                 <div
-                  className={`arena-bubble ${
-                    msg.role === 'user' ? 'arena-bubble-user' : 'arena-bubble-ai'
-                  }`}
+                  className={`arena-bubble ${msg.role === 'user' ? 'arena-bubble-user' : 'arena-bubble-ai'
+                    }`}
                 >
                   <p className="whitespace-pre-wrap text-sm leading-relaxed">{msg.content}</p>
                   {/* Speak button on AI messages */}

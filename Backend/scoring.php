@@ -1,6 +1,9 @@
 <?php
 ini_set('log_errors', 1);
-ini_set('error_log', '/tmp/php_errors.log');
+ini_set('error_log', __DIR__ . '/php_errors.log');
+ini_set('max_execution_time', 120);
+set_time_limit(120);
+error_log("--- Scoring Request Started ---");
 require_once __DIR__ . '/config.php';
 
 // ─── Auto-create debate_scores table ───────────────────
@@ -46,7 +49,7 @@ $debateId = intval($input['debate_id'] ?? 0);
 $userId   = intval($input['user_id'] ?? 0);
 $topic    = trim($input['topic'] ?? '');
 $messages = $input['messages'] ?? [];
-$model    = "gemini-2.5-flash"; // Force Gemini model for scoring regardless of what OpenRouter model the debate used
+$model    = "gemini-flash-latest"; // Force Gemini model for scoring regardless of what OpenRouter model the debate used
 
 if (empty($messages) || empty($topic)) {
     http_response_code(400);
@@ -116,23 +119,36 @@ Return STRICT JSON only. No markdown. No explanation.
 Output must start with { and end with }.
 PROMPT;
 
-// Call Gemini API for scoring
+// ─── Simple Gemini API Scoring ────────────────
+$envFilePath = __DIR__ . '/../Frontend/.env';
+$apiKey = "AIzaSyA6bC6Xl4UnOkbcPr6HvKzRZ1uRgWUi-Hk"; // Default fallback
+
+if (file_exists($envFilePath)) {
+    $lines = file($envFilePath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    foreach ($lines as $line) {
+        $line = trim($line);
+        if (strpos($line, 'GEMINI_API_KEY=') === 0) {
+            $parts = explode('=', $line, 2);
+            if (count($parts) === 2) {
+                $apiKey = trim($parts[1], "\"' ");
+                break;
+            }
+        }
+    }
+}
+
 $apiUrl = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
-$apiKey = "AIzaSyA6bC6Xl4UnOkbcPr6HvKzRZ1uRgWUi-Hk";
+$model  = "gemini-flash-latest"; // Reliable free model
 
 $apiBody = json_encode([
     "model" => $model,
     "messages" => [
-        [
-            "role" => "user",
-            "content" => $scoringPrompt
-        ]
+        ["role" => "user", "content" => $scoringPrompt]
     ],
-    "temperature" => 0.2 // lower = more consistent scoring
+    "temperature" => 0.2
 ]);
 
 $ch = curl_init($apiUrl);
-
 curl_setopt_array($ch, [
     CURLOPT_POST => true,
     CURLOPT_POSTFIELDS => $apiBody,
@@ -141,7 +157,7 @@ curl_setopt_array($ch, [
         "Content-Type: application/json",
         "Authorization: Bearer " . $apiKey
     ],
-    CURLOPT_TIMEOUT => 60,
+    CURLOPT_TIMEOUT => 90,
     CURLOPT_SSL_VERIFYPEER => false,
     CURLOPT_SSL_VERIFYHOST => 0,
 ]);
@@ -149,23 +165,17 @@ curl_setopt_array($ch, [
 $response = curl_exec($ch);
 $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 $error = curl_error($ch);
-curl_close($ch);
+unset($ch);
 
 if ($error) {
     http_response_code(500);
-    echo json_encode([
-        "success" => false,
-        "message" => "Gemini API request failed: " . $error
-    ]);
+    echo json_encode(["success" => false, "message" => "Gemini API request failed: " . $error]);
     exit();
 }
 
 if ($httpCode >= 400) {
     http_response_code(500);
-    echo json_encode([
-        "success" => false,
-        "message" => "Gemini API error ({$httpCode}): " . $response
-    ]);
+    echo json_encode(["success" => false, "message" => "Gemini API error ({$httpCode}): " . $response]);
     exit();
 }
 
