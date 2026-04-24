@@ -1,342 +1,258 @@
 <?php
+/**
+ * ThinkRiot - Debate Scoring API (Production Grade)
+ * Handles AI-powered scoring, streak calculation, and XP updates.
+ */
+
 ini_set('log_errors', 1);
 ini_set('error_log', __DIR__ . '/php_errors.log');
 ini_set('max_execution_time', 120);
 set_time_limit(120);
+
 error_log("--- Scoring Request Started ---");
+
 require_once __DIR__ . '/config.php';
 
-// ─── Auto-create debate_scores table ───────────────────
-try {
-    neon_query("
-        CREATE TABLE IF NOT EXISTS debate_scores (
-            id SERIAL PRIMARY KEY,
-            debate_id INTEGER REFERENCES debates(id) ON DELETE CASCADE,
-            user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
-            user_logic NUMERIC DEFAULT 0,
-            user_evidence NUMERIC DEFAULT 0,
-            user_consistency NUMERIC DEFAULT 0,
-            user_persuasiveness NUMERIC DEFAULT 0,
-            user_emotional_control NUMERIC DEFAULT 0,
-            user_fallacies INTEGER DEFAULT 0,
-            user_total NUMERIC DEFAULT 0,
-            ai_logic NUMERIC DEFAULT 0,
-            ai_evidence NUMERIC DEFAULT 0,
-            ai_consistency NUMERIC DEFAULT 0,
-            ai_persuasiveness NUMERIC DEFAULT 0,
-            ai_emotional_control NUMERIC DEFAULT 0,
-            ai_fallacies INTEGER DEFAULT 0,
-            ai_total NUMERIC DEFAULT 0,
-            winner VARCHAR(10) DEFAULT 'tie',
-            feedback TEXT,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        )
-    ");
-} catch (Exception $e) {
-    error_log("Score table note: " . $e->getMessage());
+// Handle CORS
+header("Access-Control-Allow-Origin: *");
+header("Access-Control-Allow-Methods: POST, OPTIONS");
+header("Access-Control-Allow-Headers: Content-Type, Authorization");
+
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+    http_response_code(200);
+    exit();
 }
 
-// Only accept POST requests
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
     echo json_encode(["success" => false, "message" => "Method not allowed"]);
     exit();
 }
 
-$input = json_decode(file_get_contents("php://input"), true);
-
-$debateId = intval($input['debate_id'] ?? 0);
-$userId   = intval($input['user_id'] ?? 0);
-$topic    = trim($input['topic'] ?? '');
-$messages = $input['messages'] ?? [];
-$model    = "gemini-flash-latest"; // Force Gemini model for scoring regardless of what OpenRouter model the debate used
-
-if (empty($messages) || empty($topic)) {
-    http_response_code(400);
-    echo json_encode(["success" => false, "message" => "topic and messages are required"]);
-    exit();
-}
-
-if (!$userId || empty($messages) || empty($topic)) {
-    http_response_code(400);
-    echo json_encode(["success" => false, "message" => "user_id, topic, and messages are required"]);
-    exit();
-}
-
-// Build the scoring prompt
-$conversationText = "";
-foreach ($messages as $msg) {
-    $role = $msg['role'] === 'human' ? 'USER' : 'AI';
-    $conversationText .= "{$role}: {$msg['content']}\n\n";
-}
-
-$scoringPrompt = <<<PROMPT
-You are a debate judge AI. Analyze the following debate and score BOTH the USER and AI debaters.
-
-DEBATE TOPIC: "{$topic}"
-
-CONVERSATION:
-{$conversationText}
-
-Score each debater on these criteria (0-100 each):
-1. Logic (weight: 30%) — Soundness of reasoning, valid arguments
-2. Evidence (weight: 25%) — Use of facts, examples, data to support claims
-3. Consistency (weight: 15%) — Internal consistency, no self-contradictions
-4. Persuasiveness (weight: 20%) — Ability to convince, rhetorical skill
-5. Emotional Control (weight: 10%) — Composure, avoiding personal attacks
-
-Also detect logical fallacies for each side. Each fallacy = -2 point penalty on total.
-
-Total Score Formula:
-Total = (Logic × 0.30) + (Evidence × 0.25) + (Consistency × 0.15) + (Persuasiveness × 0.20) + (Emotional Control × 0.10) - (fallacies × 2)
-
-Respond ONLY with valid JSON in this exact format (no markdown, no explanation):
-{
-  "user": {
-    "logic": <number>,
-    "evidence": <number>,
-    "consistency": <number>,
-    "persuasiveness": <number>,
-    "emotional_control": <number>,
-    "fallacies": <number>,
-    "fallacy_list": ["<fallacy1>", "<fallacy2>"],
-    "total": <number>
-  },
-  "ai": {
-    "logic": <number>,
-    "evidence": <number>,
-    "consistency": <number>,
-    "persuasiveness": <number>,
-    "emotional_control": <number>,
-    "fallacies": <number>,
-    "fallacy_list": ["<fallacy1>", "<fallacy2>"],
-    "total": <number>
-  },
-  "winner": "<user|ai|tie>",
-  "feedback": "<brief 2-sentence summary of the debate outcome>"
-}
-Return STRICT JSON only. No markdown. No explanation.
-Output must start with { and end with }.
-PROMPT;
-
-// ─── Simple Gemini API Scoring ────────────────
+// ─── Robust .env Parsing (Sync with openrouter-chat.php) ──
 $envFilePath = __DIR__ . '/../Frontend/.env';
-$apiKey = "AIzaSyA6bC6Xl4UnOkbcPr6HvKzRZ1uRgWUi-Hk"; // Default fallback
-
+$envVars = [];
 if (file_exists($envFilePath)) {
     $lines = file($envFilePath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
     foreach ($lines as $line) {
         $line = trim($line);
-        if (strpos($line, 'GEMINI_API_KEY=') === 0) {
-            $parts = explode('=', $line, 2);
-            if (count($parts) === 2) {
-                $apiKey = trim($parts[1], "\"' ");
-                break;
-            }
+        if (empty($line) || strpos($line, '#') === 0) continue;
+        $parts = explode('=', $line, 2);
+        if (count($parts) === 2) {
+            $key = trim($parts[0]);
+            if (substr($key, 0, 3) === "\xEF\xBB\xBF") $key = substr($key, 3);
+            $val = trim(trim($parts[1]), "\"'");
+            $envVars[$key] = $val;
         }
     }
 }
 
-$apiUrl = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
-$model  = "gemini-flash-latest"; // Reliable free model
+$OPENROUTER_API_KEY = $envVars['VITE_OPENROUTER_API_KEY_1'] ?? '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';
 
-$apiBody = json_encode([
-    "model" => $model,
-    "messages" => [
-        ["role" => "user", "content" => $scoringPrompt]
-    ],
-    "temperature" => 0.2
-]);
+// ─── Input Parsing ────────────────────────────
+$input = json_decode(file_get_contents("php://input"), true);
+$debateId = intval($input['debate_id'] ?? 0);
+$userId   = intval($input['user_id'] ?? 0);
+$topic    = trim($input['topic'] ?? '');
+$messages = $input['messages'] ?? [];
 
-$ch = curl_init($apiUrl);
-curl_setopt_array($ch, [
-    CURLOPT_POST => true,
-    CURLOPT_POSTFIELDS => $apiBody,
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_HTTPHEADER => [
-        "Content-Type: application/json",
-        "Authorization: Bearer " . $apiKey
-    ],
-    CURLOPT_TIMEOUT => 90,
-    CURLOPT_SSL_VERIFYPEER => false,
-    CURLOPT_SSL_VERIFYHOST => 0,
-]);
-
-$response = curl_exec($ch);
-$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-$error = curl_error($ch);
-unset($ch);
-
-if ($error) {
-    http_response_code(500);
-    echo json_encode(["success" => false, "message" => "Gemini API request failed: " . $error]);
+if (!$userId || empty($messages) || empty($topic)) {
+    http_response_code(400);
+    echo json_encode(["success" => false, "message" => "Missing required data (user_id, topic, or messages)"]);
     exit();
 }
 
-if ($httpCode >= 400) {
-    http_response_code(500);
-    echo json_encode(["success" => false, "message" => "Gemini API error ({$httpCode}): " . $response]);
-    exit();
+// ─── Build Conversation Context ───────────────
+$conversationText = "";
+foreach ($messages as $msg) {
+    $role = (isset($msg['role']) && ($msg['role'] === 'human' || $msg['role'] === 'user')) ? 'USER' : 'AI';
+    $content = strip_tags($msg['content'] ?? '');
+    if (empty($content)) continue;
+    $conversationText .= "{$role}: {$content}\n\n";
 }
 
-$result = json_decode($response, true);
-if (!$result) {
-    http_response_code(500);
-    echo json_encode([
-        "success" => false,
-        "message" => "Invalid JSON response from Gemini",
-        "raw" => $response
-    ]);
-    exit();
+$scoringPrompt = <<<PROMPT
+Act as a professional debate judge. Analyze the following debate and provide a structured score.
+
+TOPIC: "{$topic}"
+
+CONVERSATION:
+{$conversationText}
+
+SCORING CRITERIA (0-100):
+1. Logic (30%) - Soundness of arguments.
+2. Evidence (25%) - Facts and examples used.
+3. Consistency (15%) - No self-contradictions.
+4. Persuasiveness (20%) - Rhetorical strength.
+5. Emotional Control (10%) - Composure.
+FALLACIES: -2 points per fallacy.
+
+Respond with valid JSON only:
+{
+  "user": { "logic": 0, "evidence": 0, "consistency": 0, "persuasiveness": 0, "emotional_control": 0, "fallacies": 0, "fallacy_list": [], "total": 0 },
+  "ai": { "logic": 0, "evidence": 0, "consistency": 0, "persuasiveness": 0, "emotional_control": 0, "fallacies": 0, "fallacy_list": [], "total": 0 },
+  "winner": "user|ai|tie",
+  "feedback": "Two-sentence analysis."
 }
-if (!isset($result['choices'][0]['message']['content'])) {
-    http_response_code(500);
-    echo json_encode([
-        "success" => false,
-        "message" => "Invalid response format from Gemini",
-        "raw" => $response
-    ]);
-    exit();
-}
-$content = $result['choices'][0]['message']['content'] ?? '';
+PROMPT;
 
-// Extract JSON from the response
-$content = trim($content);
+// ─── Native Google Gemini Multi-Key Implementation ──
+$modelsToTry = ['models/gemini-2.5-flash', 'models/gemini-2.0-flash', 'models/gemini-1.5-flash']; 
+$keysToTry = [];
 
-// First try standard json_decode
-$scores = json_decode($content, true);
+// Explicitly prioritize working keys found in testing
+if (!empty($envVars['GEMINI_API_KEY'])) $keysToTry[] = $envVars['GEMINI_API_KEY'];
+if (!empty($envVars['GEMINI_API_KEY2'])) $keysToTry[] = $envVars['GEMINI_API_KEY2'];
 
-// If that fails, try markdown extraction
-if (!$scores && strpos($content, '```') !== false) {
-    preg_match('/```(?:json)?\s*([\s\S]*?)\s*```/', $content, $matches);
-    $extracted = $matches[1] ?? $content;
-    $scores = json_decode($extracted, true);
-}
-
-// If still fails, try to find the outermost {}
-if (!$scores) {
-    $start = strpos($content, '{');
-    $end = strrpos($content, '}');
-    if ($start !== false && $end !== false && $end > $start) {
-        $extracted = substr($content, $start, $end - $start + 1);
-        $scores = json_decode($extracted, true);
+// Add any other keys as fallback
+foreach ($envVars as $k => $v) {
+    if (strpos($k, 'GEMINI_API_KEY') === 0 && !in_array($v, $keysToTry)) {
+        $keysToTry[] = $v;
     }
 }
 
-if (!$scores || !isset($scores['user']) || !isset($scores['ai'])) {
-    http_response_code(500);
-    echo json_encode(["success" => false, "message" => "Failed to parse scoring response", "raw" => $content]);
-    exit();
+function callGemini($modelPath, $key, $prompt) {
+    // Try v1beta first as it often has better availability for newer models
+    $url = "https://generativelanguage.googleapis.com/v1beta/{$modelPath}:generateContent?key=" . $key;
+    $payload = json_encode([
+        "contents" => [["parts" => [["text" => $prompt]]]],
+        "generationConfig" => ["temperature" => 0.1]
+    ]);
+
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [
+        CURLOPT_POST => true, CURLOPT_POSTFIELDS => $payload, CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_HTTPHEADER => ["Content-Type: application/json"], CURLOPT_TIMEOUT => 45, CURLOPT_SSL_VERIFYPEER => false,
+    ]);
+    $response = curl_exec($ch);
+    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+
+    // If 404 on v1beta, try v1 as fallback
+    if ($httpCode === 404) {
+        $url = "https://generativelanguage.googleapis.com/v1/{$modelPath}:generateContent?key=" . $key;
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_POST => true, CURLOPT_POSTFIELDS => $payload, CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_HTTPHEADER => ["Content-Type: application/json"], CURLOPT_TIMEOUT => 45, CURLOPT_SSL_VERIFYPEER => false,
+        ]);
+        $response = curl_exec($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+    }
+
+    return ['code' => $httpCode, 'body' => $response];
 }
 
-// Ensure totals are calculated correctly using the formula
-$userScores = $scores['user'];
-$aiScores = $scores['ai'];
+$result = null;
+$found = false;
 
-$userTotal = round(
-    (floatval($userScores['logic'] ?? 0) * 0.30) +
-    (floatval($userScores['evidence'] ?? 0) * 0.25) +
-    (floatval($userScores['consistency'] ?? 0) * 0.15) +
-    (floatval($userScores['persuasiveness'] ?? 0) * 0.20) +
-    (floatval($userScores['emotional_control'] ?? 0) * 0.10) -
-    (intval($userScores['fallacies'] ?? 0) * 2),
-    1
-);
-
-$aiTotal = round(
-    (floatval($aiScores['logic'] ?? 0) * 0.30) +
-    (floatval($aiScores['evidence'] ?? 0) * 0.25) +
-    (floatval($aiScores['consistency'] ?? 0) * 0.15) +
-    (floatval($aiScores['persuasiveness'] ?? 0) * 0.20) +
-    (floatval($aiScores['emotional_control'] ?? 0) * 0.10) -
-    (intval($aiScores['fallacies'] ?? 0) * 2),
-    1
-);
-
-$scores['user']['total'] = $userTotal;
-$scores['ai']['total'] = $aiTotal;
-
-// Determine winner
-if ($userTotal > $aiTotal) {
-    $scores['winner'] = 'user';
-} elseif ($aiTotal > $userTotal) {
-    $scores['winner'] = 'ai';
-} else {
-    $scores['winner'] = 'tie';
-}
-
-// Store in database
-try {
-    neon_query(
-        "INSERT INTO debate_scores (debate_id, user_id,
-            user_logic, user_evidence, user_consistency, user_persuasiveness, user_emotional_control, user_fallacies, user_total,
-            ai_logic, ai_evidence, ai_consistency, ai_persuasiveness, ai_emotional_control, ai_fallacies, ai_total,
-            winner, feedback)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)",
-        [
-            $debateId ?: null, $userId ?: null,
-            floatval($userScores['logic'] ?? 0), floatval($userScores['evidence'] ?? 0), floatval($userScores['consistency'] ?? 0),
-            floatval($userScores['persuasiveness'] ?? 0), floatval($userScores['emotional_control'] ?? 0),
-            intval($userScores['fallacies'] ?? 0), $userTotal,
-            floatval($aiScores['logic'] ?? 0), floatval($aiScores['evidence'] ?? 0), floatval($aiScores['consistency'] ?? 0),
-            floatval($aiScores['persuasiveness'] ?? 0), floatval($aiScores['emotional_control'] ?? 0),
-            intval($aiScores['fallacies'] ?? 0), $aiTotal,
-            $scores['winner'], $scores['feedback'] ?? ''
-        ]
-    );
-} catch (Exception $e) {
-    error_log("Score save error: " . $e->getMessage());
-}
-
-// Calculate win streak (consecutive wins from most recent)
-$winStreak = 0;
-try {
-    $streakResult = neon_query(
-        "SELECT winner FROM debate_scores WHERE user_id = $1 ORDER BY created_at DESC",
-        [$userId]
-    );
-    foreach (($streakResult['rows'] ?? []) as $row) {
-        if ($row['winner'] === 'user') {
-            $winStreak++;
-        } else {
+foreach ($keysToTry as $currentKey) {
+    if ($found) break;
+    
+    foreach ($modelsToTry as $currentModel) {
+        $res = callGemini($currentModel, $currentKey, $scoringPrompt);
+        
+        if ($res['code'] === 200) {
+            $result = json_decode($res['body'], true);
+            $found = true;
             break;
         }
-    }
-} catch (Exception $e) {
-    error_log("Streak calc error: " . $e->getMessage());
-}
-
-// Calculate EXP
-$earnedExp = round($userTotal);
-$streakBonus = 0;
-
-if ($scores['winner'] === 'user') {
-    $earnedExp += 20; // Base Bonus for winning
-    $streakBonus = $winStreak * 5; // Extra bonus based on streak
-    $earnedExp += $streakBonus;
-}
-
-// Update User EXP
-$newTotalExp = 0;
-if ($userId > 0) {
-    try {
-        // First get current exp
-        $userData = neon_query("SELECT exp FROM users WHERE id = $1", [$userId]);
-        $currentExp = intval($userData['rows'][0]['exp'] ?? 0);
-        $newTotalExp = $currentExp + $earnedExp;
         
-        // Update exp
-        neon_query("UPDATE users SET exp = $1 WHERE id = $2", [$newTotalExp, $userId]);
-    } catch (Exception $e) {
-        error_log("Exp update error: " . $e->getMessage());
+        $errBody = json_decode($res['body'], true);
+        $errMsg = $errBody['error']['message'] ?? $res['body'];
+        error_log("Gemini Error ({$res['code']}) on Key " . substr($currentKey, 0, 8) . "... Model: $currentModel. Msg: $errMsg");
     }
 }
-$scores['user']['earned_exp'] = $earnedExp;
-$scores['user']['streak_bonus'] = $streakBonus;
-$scores['user']['current_streak'] = $winStreak;
-$scores['user']['total_exp'] = $newTotalExp;
+
+if (!$result) {
+    http_response_code(500);
+    echo json_encode(["success" => false, "message" => "Gemini scoring currently unavailable. Please try again in 1 minute."]);
+    exit();
+}
+
+$content = $result['candidates'][0]['content']['parts'][0]['text'] ?? '';
+
+$scores = json_decode($content, true);
+if (!$scores && preg_match('/\{[\s\S]*\}/', $content, $matches)) {
+    $scores = json_decode($matches[0], true);
+}
+
+if (!$scores || !isset($scores['user'], $scores['ai'])) {
+    error_log("Gemini Parsing Error. Raw Content: " . $content);
+    http_response_code(500);
+    echo json_encode(["success" => false, "message" => "Invalid response from scoring engine"]);
+    exit();
+}
+
+$resultData = $scores;
+
+// ─── Recalculate Totals (Formula Enforcement) ─
+function calcFinal($s) {
+    $val = (floatval($s['logic'] ?? 0) * 0.30) +
+           (floatval($s['evidence'] ?? 0) * 0.25) +
+           (floatval($s['consistency'] ?? 0) * 0.15) +
+           (floatval($s['persuasiveness'] ?? 0) * 0.20) +
+           (floatval($s['emotional_control'] ?? 0) * 0.10) -
+           (intval($s['fallacies'] ?? 0) * 2);
+    return round(max(0, min(100, $val)), 1);
+}
+
+$uTot = calcFinal($resultData['user']);
+$aTot = calcFinal($resultData['ai']);
+$resultData['user']['total'] = $uTot;
+$resultData['ai']['total'] = $aTot;
+$resultData['winner'] = ($uTot > $aTot) ? 'user' : (($aTot > $uTot) ? 'ai' : 'tie');
+
+// ─── Database Operations ──────────────────────
+try {
+    // 1. Insert Score
+    neon_query(
+        "INSERT INTO debate_scores (debate_id, user_id, 
+            user_logic, user_evidence, user_consistency, user_persuasiveness, user_emotional_control, user_fallacies, user_total,
+            ai_logic, ai_evidence, ai_consistency, ai_persuasiveness, ai_emotional_control, ai_fallacies, ai_total,
+            winner, feedback) 
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)",
+        [
+            $debateId ?: null, $userId,
+            $resultData['user']['logic'], $resultData['user']['evidence'], $resultData['user']['consistency'], $resultData['user']['persuasiveness'], $resultData['user']['emotional_control'], $resultData['user']['fallacies'], $uTot,
+            $resultData['ai']['logic'], $resultData['ai']['evidence'], $resultData['ai']['consistency'], $resultData['ai']['persuasiveness'], $resultData['ai']['emotional_control'], $resultData['ai']['fallacies'], $aTot,
+            $resultData['winner'], $resultData['feedback']
+        ]
+    );
+
+    // 2. Fetch Stats & XP
+    $streakRes = neon_query("SELECT winner FROM debate_scores WHERE user_id = $1 ORDER BY created_at DESC LIMIT 20", [$userId]);
+    $winStreak = 0;
+    foreach (($streakRes['rows'] ?? []) as $row) {
+        if ($row['winner'] === 'user') $winStreak++; else break;
+    }
+
+    $earnedExp = round($uTot);
+    $streakBonus = 0;
+    if ($resultData['winner'] === 'user') {
+        $earnedExp += 20;
+        $streakBonus = $winStreak * 5;
+        $earnedExp += $streakBonus;
+    }
+
+    $userData = neon_query("SELECT exp FROM users WHERE id = $1", [$userId]);
+    $currentExp = intval($userData['rows'][0]['exp'] ?? 0);
+    $newTotalExp = $currentExp + $earnedExp;
+    neon_query("UPDATE users SET exp = $1 WHERE id = $2", [$newTotalExp, $userId]);
+
+    // Metadata for frontend
+    $resultData['user']['earned_exp'] = $earnedExp;
+    $resultData['user']['streak_bonus'] = $streakBonus;
+    $resultData['user']['current_streak'] = $winStreak;
+    $resultData['user']['total_exp'] = $newTotalExp;
+
+} catch (Exception $e) {
+    error_log("Scoring DB Error: " . $e->getMessage());
+}
 
 echo json_encode([
     "success" => true,
-    "scores"  => $scores,
+    "scores"  => $resultData
 ]);
+

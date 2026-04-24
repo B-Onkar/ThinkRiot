@@ -1,0 +1,1166 @@
+[24-Apr-2026 06:24:08 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:24:08 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:24:24 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:24:24 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:26:48 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:26:48 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:28:48 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:28:48 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:28:49 UTC] Requesting score from OpenRouter using model: google/gemini-2.0-flash-exp:free
+[24-Apr-2026 06:28:49 UTC] Scoring API Error (404): {"error":{"message":"No endpoints found for google/gemini-2.0-flash-exp:free.","code":404},"user_id":"user_3AIcTxSIZK4BE1D7lifdKnLvzuJ"}
+[24-Apr-2026 06:28:51 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:28:52 UTC] Requesting score from OpenRouter using model: google/gemini-2.0-flash-exp:free
+[24-Apr-2026 06:28:52 UTC] Scoring API Error (404): {"error":{"message":"No endpoints found for google/gemini-2.0-flash-exp:free.","code":404},"user_id":"user_3AIcTxSIZK4BE1D7lifdKnLvzuJ"}
+[24-Apr-2026 06:28:53 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:28:53 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:28:54 UTC] Requesting score from OpenRouter using model: google/gemini-2.0-flash-exp:free
+[24-Apr-2026 06:28:54 UTC] Scoring API Error (404): {"error":{"message":"No endpoints found for google/gemini-2.0-flash-exp:free.","code":404},"user_id":"user_3AIcTxSIZK4BE1D7lifdKnLvzuJ"}
+[24-Apr-2026 06:28:58 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:28:59 UTC] Requesting score from OpenRouter using model: google/gemini-2.0-flash-exp:free
+[24-Apr-2026 06:28:59 UTC] Scoring API Error (404): {"error":{"message":"No endpoints found for google/gemini-2.0-flash-exp:free.","code":404},"user_id":"user_3AIcTxSIZK4BE1D7lifdKnLvzuJ"}
+[24-Apr-2026 06:29:01 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:29:01 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:29:01 UTC] Requesting score from OpenRouter using model: google/gemini-2.0-flash-exp:free
+[24-Apr-2026 06:29:01 UTC] Scoring API Error (404): {"error":{"message":"No endpoints found for google/gemini-2.0-flash-exp:free.","code":404},"user_id":"user_3AIcTxSIZK4BE1D7lifdKnLvzuJ"}
+[24-Apr-2026 06:29:03 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:29:04 UTC] Requesting score from OpenRouter using model: google/gemini-2.0-flash-exp:free
+[24-Apr-2026 06:29:05 UTC] Scoring API Error (404): {"error":{"message":"No endpoints found for google/gemini-2.0-flash-exp:free.","code":404},"user_id":"user_3AIcTxSIZK4BE1D7lifdKnLvzuJ"}
+[24-Apr-2026 06:29:14 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:29:14 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:30:00 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:30:00 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:35:02 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:35:02 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:35:03 UTC] Requesting score from OpenRouter (meta-llama/llama-3.3-70b-instruct:free)
+[24-Apr-2026 06:35:04 UTC] Scoring API Error: {"error":{"message":"Provider returned error","code":429,"metadata":{"raw":"meta-llama/llama-3.3-70b-instruct:free is temporarily rate-limited upstream. Please retry shortly, or add your own key to accumulate your rate limits: https://openrouter.ai/settings/integrations","provider_name":"Venice","is_byok":false}},"user_id":"user_3AIcTxSIZK4BE1D7lifdKnLvzuJ"}
+[24-Apr-2026 06:35:04 UTC] Retrying with fallback model...
+[24-Apr-2026 06:35:05 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:35:06 UTC] Requesting score from OpenRouter (meta-llama/llama-3.3-70b-instruct:free)
+[24-Apr-2026 06:35:07 UTC] Scoring API Error: {"error":{"message":"Provider returned error","code":429,"metadata":{"raw":"meta-llama/llama-3.3-70b-instruct:free is temporarily rate-limited upstream. Please retry shortly, or add your own key to accumulate your rate limits: https://openrouter.ai/settings/integrations","provider_name":"Venice","is_byok":false}},"user_id":"user_3AIcTxSIZK4BE1D7lifdKnLvzuJ"}
+[24-Apr-2026 06:35:07 UTC] Retrying with fallback model...
+[24-Apr-2026 06:35:08 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:35:08 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:35:09 UTC] Requesting score from OpenRouter (meta-llama/llama-3.3-70b-instruct:free)
+[24-Apr-2026 06:35:09 UTC] Scoring API Error: {"error":{"message":"Provider returned error","code":429,"metadata":{"raw":"meta-llama/llama-3.3-70b-instruct:free is temporarily rate-limited upstream. Please retry shortly, or add your own key to accumulate your rate limits: https://openrouter.ai/settings/integrations","provider_name":"Venice","is_byok":false}},"user_id":"user_3AIcTxSIZK4BE1D7lifdKnLvzuJ"}
+[24-Apr-2026 06:35:09 UTC] Retrying with fallback model...
+[24-Apr-2026 06:35:40 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:35:40 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:35:41 UTC] Requesting score from OpenRouter (meta-llama/llama-3.3-70b-instruct:free)
+[24-Apr-2026 06:35:42 UTC] Scoring API Error: {"error":{"message":"Provider returned error","code":429,"metadata":{"raw":"meta-llama/llama-3.3-70b-instruct:free is temporarily rate-limited upstream. Please retry shortly, or add your own key to accumulate your rate limits: https://openrouter.ai/settings/integrations","provider_name":"Venice","is_byok":false}},"user_id":"user_3AIcTxSIZK4BE1D7lifdKnLvzuJ"}
+[24-Apr-2026 06:35:42 UTC] Retrying with fallback model...
+[24-Apr-2026 06:35:44 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:35:44 UTC] Requesting score from OpenRouter (meta-llama/llama-3.3-70b-instruct:free)
+[24-Apr-2026 06:35:45 UTC] Scoring API Error: {"error":{"message":"Provider returned error","code":429,"metadata":{"raw":"meta-llama/llama-3.3-70b-instruct:free is temporarily rate-limited upstream. Please retry shortly, or add your own key to accumulate your rate limits: https://openrouter.ai/settings/integrations","provider_name":"Venice","is_byok":false}},"user_id":"user_3AIcTxSIZK4BE1D7lifdKnLvzuJ"}
+[24-Apr-2026 06:35:45 UTC] Retrying with fallback model...
+[24-Apr-2026 06:35:46 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:35:46 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:35:47 UTC] Requesting score from OpenRouter (meta-llama/llama-3.3-70b-instruct:free)
+[24-Apr-2026 06:35:48 UTC] Scoring API Error: {"error":{"message":"Provider returned error","code":429,"metadata":{"raw":"meta-llama/llama-3.3-70b-instruct:free is temporarily rate-limited upstream. Please retry shortly, or add your own key to accumulate your rate limits: https://openrouter.ai/settings/integrations","provider_name":"Venice","is_byok":false}},"user_id":"user_3AIcTxSIZK4BE1D7lifdKnLvzuJ"}
+[24-Apr-2026 06:35:48 UTC] Retrying with fallback model...
+[24-Apr-2026 06:37:32 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:37:32 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:38:57 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:38:57 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:42:39 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:42:39 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:46:51 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:46:51 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:46:54 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:46:59 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:46:59 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:47:17 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:47:17 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:47:20 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:47:23 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:47:23 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:47:29 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:47:29 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:47:32 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:47:35 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:47:35 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:47:41 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:47:41 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:47:44 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:47:47 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:47:47 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:49:01 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:49:01 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:49:04 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:49:07 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:49:07 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:49:13 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:49:13 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:49:17 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:49:20 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:49:20 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:49:47 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:49:47 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:49:51 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:50:19 UTC] Score save error: Curl error: Could not resolve host: ep-damp-mouse-ajp2aift-pooler.c-3.us-east-2.aws.neon.tech
+[24-Apr-2026 06:51:32 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:51:32 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:51:37 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:51:41 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:51:41 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:51:48 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:51:48 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:51:52 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:51:55 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:51:55 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:52:00 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:52:00 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:52:03 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:52:06 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:52:06 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:52:57 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:52:57 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:53:00 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:53:04 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:53:04 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:53:24 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:53:24 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:53:28 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:53:31 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:53:31 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:54:57 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:54:57 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:55:00 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:55:03 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:55:03 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:55:07 UTC] Scoring: Trying model google/gemini-2.0-flash-001
+[24-Apr-2026 06:55:07 UTC] Scoring: Model google/gemini-2.0-flash-001 failed.
+[24-Apr-2026 06:55:07 UTC] Scoring: Trying model meta-llama/llama-3.3-70b-instruct:free
+[24-Apr-2026 06:55:08 UTC] Scoring: Model meta-llama/llama-3.3-70b-instruct:free failed.
+[24-Apr-2026 06:55:08 UTC] Scoring: Trying model google/gemini-2.0-flash-exp:free
+[24-Apr-2026 06:55:08 UTC] Scoring: Model google/gemini-2.0-flash-exp:free failed.
+[24-Apr-2026 06:55:08 UTC] Scoring: Trying model liquid/lfm-2.5-1.2b-thinking:free
+[24-Apr-2026 06:56:21 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:56:21 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:56:22 UTC] Scoring: Trying model google/gemini-2.0-flash-001
+[24-Apr-2026 06:56:22 UTC] Scoring: Model google/gemini-2.0-flash-001 failed.
+[24-Apr-2026 06:56:22 UTC] Scoring: Trying model meta-llama/llama-3.3-70b-instruct:free
+[24-Apr-2026 06:56:23 UTC] Scoring: Model meta-llama/llama-3.3-70b-instruct:free failed.
+[24-Apr-2026 06:56:23 UTC] Scoring: Trying model google/gemini-2.0-flash-exp:free
+[24-Apr-2026 06:56:23 UTC] Scoring: Model google/gemini-2.0-flash-exp:free failed.
+[24-Apr-2026 06:56:23 UTC] Scoring: Trying model liquid/lfm-2.5-1.2b-thinking:free
+[24-Apr-2026 06:57:07 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:57:07 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:57:08 UTC] Scoring: Trying model google/gemini-2.0-flash-001
+[24-Apr-2026 06:57:08 UTC] Scoring: Model google/gemini-2.0-flash-001 failed.
+[24-Apr-2026 06:57:08 UTC] Scoring: Trying model meta-llama/llama-3.3-70b-instruct:free
+[24-Apr-2026 06:57:09 UTC] Scoring: Model meta-llama/llama-3.3-70b-instruct:free failed.
+[24-Apr-2026 06:57:09 UTC] Scoring: Trying model google/gemini-2.0-flash-exp:free
+[24-Apr-2026 06:57:09 UTC] Scoring: Model google/gemini-2.0-flash-exp:free failed.
+[24-Apr-2026 06:57:09 UTC] Scoring: Trying model liquid/lfm-2.5-1.2b-thinking:free
+[24-Apr-2026 06:58:34 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:58:34 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:58:35 UTC] Scoring: Trying model google/gemini-2.0-flash-001
+[24-Apr-2026 06:58:35 UTC] Scoring: Model google/gemini-2.0-flash-001 failed.
+[24-Apr-2026 06:58:35 UTC] Scoring Failed All Models. Details: [google/gemini-2.0-flash-001: 402 {"error":{"message":"Insufficient credits. This account never purchased credits. Make sure your key is on the correct account or org, and if so, purchase more at https://openrouter.ai/settings/credits","code":402}}] 
+[24-Apr-2026 06:58:37 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:58:37 UTC] Scoring: Trying model google/gemini-2.0-flash-001
+[24-Apr-2026 06:58:38 UTC] Scoring: Model google/gemini-2.0-flash-001 failed.
+[24-Apr-2026 06:58:38 UTC] Scoring Failed All Models. Details: [google/gemini-2.0-flash-001: 402 {"error":{"message":"Insufficient credits. This account never purchased credits. Make sure your key is on the correct account or org, and if so, purchase more at https://openrouter.ai/settings/credits","code":402}}] 
+[24-Apr-2026 06:58:39 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:58:39 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:58:40 UTC] Scoring: Trying model google/gemini-2.0-flash-001
+[24-Apr-2026 06:58:40 UTC] Scoring: Model google/gemini-2.0-flash-001 failed.
+[24-Apr-2026 06:58:40 UTC] Scoring Failed All Models. Details: [google/gemini-2.0-flash-001: 402 {"error":{"message":"Insufficient credits. This account never purchased credits. Make sure your key is on the correct account or org, and if so, purchase more at https://openrouter.ai/settings/credits","code":402}}] 
+[24-Apr-2026 06:58:42 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:58:43 UTC] Scoring: Trying model google/gemini-2.0-flash-001
+[24-Apr-2026 06:58:43 UTC] Scoring: Model google/gemini-2.0-flash-001 failed.
+[24-Apr-2026 06:58:43 UTC] Scoring Failed All Models. Details: [google/gemini-2.0-flash-001: 402 {"error":{"message":"Insufficient credits. This account never purchased credits. Make sure your key is on the correct account or org, and if so, purchase more at https://openrouter.ai/settings/credits","code":402}}] 
+[24-Apr-2026 06:58:45 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:58:45 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:58:45 UTC] Scoring: Trying model google/gemini-2.0-flash-001
+[24-Apr-2026 06:58:45 UTC] Scoring: Model google/gemini-2.0-flash-001 failed.
+[24-Apr-2026 06:58:45 UTC] Scoring Failed All Models. Details: [google/gemini-2.0-flash-001: 402 {"error":{"message":"Insufficient credits. This account never purchased credits. Make sure your key is on the correct account or org, and if so, purchase more at https://openrouter.ai/settings/credits","code":402}}] 
+[24-Apr-2026 06:58:47 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:58:48 UTC] Scoring: Trying model google/gemini-2.0-flash-001
+[24-Apr-2026 06:58:48 UTC] Scoring: Model google/gemini-2.0-flash-001 failed.
+[24-Apr-2026 06:58:48 UTC] Scoring Failed All Models. Details: [google/gemini-2.0-flash-001: 402 {"error":{"message":"Insufficient credits. This account never purchased credits. Make sure your key is on the correct account or org, and if so, purchase more at https://openrouter.ai/settings/credits","code":402}}] 
+[24-Apr-2026 06:58:51 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:58:51 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:58:52 UTC] Scoring: Trying model google/gemini-2.0-flash-001
+[24-Apr-2026 06:58:52 UTC] Scoring: Model google/gemini-2.0-flash-001 failed.
+[24-Apr-2026 06:58:52 UTC] Scoring Failed All Models. Details: [google/gemini-2.0-flash-001: 402 {"error":{"message":"Insufficient credits. This account never purchased credits. Make sure your key is on the correct account or org, and if so, purchase more at https://openrouter.ai/settings/credits","code":402}}] 
+[24-Apr-2026 06:58:54 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:58:55 UTC] Scoring: Trying model google/gemini-2.0-flash-001
+[24-Apr-2026 06:58:55 UTC] Scoring: Model google/gemini-2.0-flash-001 failed.
+[24-Apr-2026 06:58:55 UTC] Scoring Failed All Models. Details: [google/gemini-2.0-flash-001: 402 {"error":{"message":"Insufficient credits. This account never purchased credits. Make sure your key is on the correct account or org, and if so, purchase more at https://openrouter.ai/settings/credits","code":402}}] 
+[24-Apr-2026 06:58:56 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:58:57 UTC] Scoring: Trying model google/gemini-2.0-flash-001
+[24-Apr-2026 06:58:57 UTC] Scoring: Model google/gemini-2.0-flash-001 failed.
+[24-Apr-2026 06:58:57 UTC] Scoring Failed All Models. Details: [google/gemini-2.0-flash-001: 402 {"error":{"message":"Insufficient credits. This account never purchased credits. Make sure your key is on the correct account or org, and if so, purchase more at https://openrouter.ai/settings/credits","code":402}}] 
+[24-Apr-2026 06:59:05 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:59:05 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:59:05 UTC] Scoring: Trying model google/gemini-2.0-flash-001
+[24-Apr-2026 06:59:05 UTC] Scoring: Model google/gemini-2.0-flash-001 failed.
+[24-Apr-2026 06:59:05 UTC] Scoring Failed All Models. Details: [google/gemini-2.0-flash-001: 402 {"error":{"message":"Insufficient credits. This account never purchased credits. Make sure your key is on the correct account or org, and if so, purchase more at https://openrouter.ai/settings/credits","code":402}}] 
+[24-Apr-2026 06:59:07 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:59:08 UTC] Scoring: Trying model google/gemini-2.0-flash-001
+[24-Apr-2026 06:59:08 UTC] Scoring: Model google/gemini-2.0-flash-001 failed.
+[24-Apr-2026 06:59:08 UTC] Scoring Failed All Models. Details: [google/gemini-2.0-flash-001: 402 {"error":{"message":"Insufficient credits. This account never purchased credits. Make sure your key is on the correct account or org, and if so, purchase more at https://openrouter.ai/settings/credits","code":402}}] 
+[24-Apr-2026 06:59:10 UTC] --- Scoring Request Started ---
+[24-Apr-2026 06:59:10 UTC] Scoring: Trying model google/gemini-2.0-flash-001
+[24-Apr-2026 06:59:10 UTC] Scoring: Model google/gemini-2.0-flash-001 failed.
+[24-Apr-2026 06:59:10 UTC] Scoring Failed All Models. Details: [google/gemini-2.0-flash-001: 402 {"error":{"message":"Insufficient credits. This account never purchased credits. Make sure your key is on the correct account or org, and if so, purchase more at https://openrouter.ai/settings/credits","code":402}}] 
+[24-Apr-2026 07:01:40 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:01:40 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:01:49 UTC] Gemini Native Error (503): {
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+    "status": "UNAVAILABLE"
+  }
+}
+
+[24-Apr-2026 07:01:51 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:01:51 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:01:57 UTC] Gemini Native Error (503): {
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+    "status": "UNAVAILABLE"
+  }
+}
+
+[24-Apr-2026 07:01:59 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:01:59 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:02:01 UTC] Gemini Native Error (503): {
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+    "status": "UNAVAILABLE"
+  }
+}
+
+[24-Apr-2026 07:02:04 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:02:04 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:02:06 UTC] Gemini Native Error (503): {
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+    "status": "UNAVAILABLE"
+  }
+}
+
+[24-Apr-2026 07:02:08 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:02:11 UTC] Gemini Native Error (503): {
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+    "status": "UNAVAILABLE"
+  }
+}
+
+[24-Apr-2026 07:02:13 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:02:13 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:02:18 UTC] Gemini Native Error (503): {
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+    "status": "UNAVAILABLE"
+  }
+}
+
+[24-Apr-2026 07:02:40 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:02:40 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:02:41 UTC] Gemini Attempt 1 Failed (429): {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-2.0-flash\nPlease retry in 18.285605186s.",
+    "status": "RESOURCE_EXHAUSTED",
+    "details": [
+      {
+        "@type": "type.googleapis.com/google.rpc.Help",
+        "links": [
+          {
+            "description": "Learn more about Gemini API quotas",
+            "url": "https://ai.google.dev/gemini-api/docs/rate-limits"
+          }
+        ]
+      },
+      {
+        "@type": "type.googleapis.com/google.rpc.QuotaFailure",
+        "violations": [
+          {
+            "quotaMetric": "generativelanguage.googleapis.com/generate_content_free_tier_requests",
+            "quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier",
+            "quotaDimensions": {
+              "location": "global",
+              "model": "gemini-2.0-flash"
+            }
+          },
+          {
+            "quotaMetric": "generativelanguage.googleapis.com/generate_content_free_tier_requests",
+            "quotaId": "GenerateRequestsPerMinutePerProjectPerModel-FreeTier",
+            "quotaDimensions": {
+              "location": "global",
+              "model": "gemini-2.0-flash"
+            }
+          },
+          {
+            "quotaMetric": "generativelanguage.googleapis.com/generate_content_free_tier_input_token_count",
+            "quotaId": "GenerateContentInputTokensPerModelPerMinute-FreeTier",
+            "quotaDimensions": {
+              "location": "global",
+              "model": "gemini-2.0-flash"
+            }
+          }
+        ]
+      },
+      {
+        "@type": "type.googleapis.com/google.rpc.RetryInfo",
+        "retryDelay": "18s"
+      }
+    ]
+  }
+}
+
+[24-Apr-2026 07:02:43 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:02:44 UTC] Gemini Attempt 1 Failed (429): {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-2.0-flash\nPlease retry in 15.727769208s.",
+    "status": "RESOURCE_EXHAUSTED",
+    "details": [
+      {
+        "@type": "type.googleapis.com/google.rpc.Help",
+        "links": [
+          {
+            "description": "Learn more about Gemini API quotas",
+            "url": "https://ai.google.dev/gemini-api/docs/rate-limits"
+          }
+        ]
+      },
+      {
+        "@type": "type.googleapis.com/google.rpc.QuotaFailure",
+        "violations": [
+          {
+            "quotaMetric": "generativelanguage.googleapis.com/generate_content_free_tier_requests",
+            "quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier",
+            "quotaDimensions": {
+              "location": "global",
+              "model": "gemini-2.0-flash"
+            }
+          },
+          {
+            "quotaMetric": "generativelanguage.googleapis.com/generate_content_free_tier_requests",
+            "quotaId": "GenerateRequestsPerMinutePerProjectPerModel-FreeTier",
+            "quotaDimensions": {
+              "location": "global",
+              "model": "gemini-2.0-flash"
+            }
+          },
+          {
+            "quotaMetric": "generativelanguage.googleapis.com/generate_content_free_tier_input_token_count",
+            "quotaId": "GenerateContentInputTokensPerModelPerMinute-FreeTier",
+            "quotaDimensions": {
+              "location": "global",
+              "model": "gemini-2.0-flash"
+            }
+          }
+        ]
+      },
+      {
+        "@type": "type.googleapis.com/google.rpc.RetryInfo",
+        "retryDelay": "15s"
+      }
+    ]
+  }
+}
+
+[24-Apr-2026 07:02:45 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:02:45 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:02:46 UTC] Gemini Attempt 1 Failed (429): {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-2.0-flash\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash\nPlease retry in 13.179051769s.",
+    "status": "RESOURCE_EXHAUSTED",
+    "details": [
+      {
+        "@type": "type.googleapis.com/google.rpc.Help",
+        "links": [
+          {
+            "description": "Learn more about Gemini API quotas",
+            "url": "https://ai.google.dev/gemini-api/docs/rate-limits"
+          }
+        ]
+      },
+      {
+        "@type": "type.googleapis.com/google.rpc.QuotaFailure",
+        "violations": [
+          {
+            "quotaMetric": "generativelanguage.googleapis.com/generate_content_free_tier_input_token_count",
+            "quotaId": "GenerateContentInputTokensPerModelPerMinute-FreeTier",
+            "quotaDimensions": {
+              "location": "global",
+              "model": "gemini-2.0-flash"
+            }
+          },
+          {
+            "quotaMetric": "generativelanguage.googleapis.com/generate_content_free_tier_requests",
+            "quotaId": "GenerateRequestsPerMinutePerProjectPerModel-FreeTier",
+            "quotaDimensions": {
+              "location": "global",
+              "model": "gemini-2.0-flash"
+            }
+          },
+          {
+            "quotaMetric": "generativelanguage.googleapis.com/generate_content_free_tier_requests",
+            "quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier",
+            "quotaDimensions": {
+              "location": "global",
+              "model": "gemini-2.0-flash"
+            }
+          }
+        ]
+      },
+      {
+        "@type": "type.googleapis.com/google.rpc.RetryInfo",
+        "retryDelay": "13s"
+      }
+    ]
+  }
+}
+
+[24-Apr-2026 07:03:08 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:03:08 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:03:09 UTC] Gemini Attempt 1 Failed (429): {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-2.0-flash\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash\nPlease retry in 50.860376509s.",
+    "status": "RESOURCE_EXHAUSTED",
+    "details": [
+      {
+        "@type": "type.googleapis.com/google.rpc.Help",
+        "links": [
+          {
+            "description": "Learn more about Gemini API quotas",
+            "url": "https://ai.google.dev/gemini-api/docs/rate-limits"
+          }
+        ]
+      },
+      {
+        "@type": "type.googleapis.com/google.rpc.QuotaFailure",
+        "violations": [
+          {
+            "quotaMetric": "generativelanguage.googleapis.com/generate_content_free_tier_input_token_count",
+            "quotaId": "GenerateContentInputTokensPerModelPerMinute-FreeTier",
+            "quotaDimensions": {
+              "model": "gemini-2.0-flash",
+              "location": "global"
+            }
+          },
+          {
+            "quotaMetric": "generativelanguage.googleapis.com/generate_content_free_tier_requests",
+            "quotaId": "GenerateRequestsPerMinutePerProjectPerModel-FreeTier",
+            "quotaDimensions": {
+              "model": "gemini-2.0-flash",
+              "location": "global"
+            }
+          },
+          {
+            "quotaMetric": "generativelanguage.googleapis.com/generate_content_free_tier_requests",
+            "quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier",
+            "quotaDimensions": {
+              "location": "global",
+              "model": "gemini-2.0-flash"
+            }
+          }
+        ]
+      },
+      {
+        "@type": "type.googleapis.com/google.rpc.RetryInfo",
+        "retryDelay": "50s"
+      }
+    ]
+  }
+}
+
+[24-Apr-2026 07:03:10 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:03:11 UTC] Gemini Attempt 1 Failed (429): {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-2.0-flash\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash\nPlease retry in 48.332449883s.",
+    "status": "RESOURCE_EXHAUSTED",
+    "details": [
+      {
+        "@type": "type.googleapis.com/google.rpc.Help",
+        "links": [
+          {
+            "description": "Learn more about Gemini API quotas",
+            "url": "https://ai.google.dev/gemini-api/docs/rate-limits"
+          }
+        ]
+      },
+      {
+        "@type": "type.googleapis.com/google.rpc.QuotaFailure",
+        "violations": [
+          {
+            "quotaMetric": "generativelanguage.googleapis.com/generate_content_free_tier_input_token_count",
+            "quotaId": "GenerateContentInputTokensPerModelPerMinute-FreeTier",
+            "quotaDimensions": {
+              "location": "global",
+              "model": "gemini-2.0-flash"
+            }
+          },
+          {
+            "quotaMetric": "generativelanguage.googleapis.com/generate_content_free_tier_requests",
+            "quotaId": "GenerateRequestsPerMinutePerProjectPerModel-FreeTier",
+            "quotaDimensions": {
+              "location": "global",
+              "model": "gemini-2.0-flash"
+            }
+          },
+          {
+            "quotaMetric": "generativelanguage.googleapis.com/generate_content_free_tier_requests",
+            "quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier",
+            "quotaDimensions": {
+              "location": "global",
+              "model": "gemini-2.0-flash"
+            }
+          }
+        ]
+      },
+      {
+        "@type": "type.googleapis.com/google.rpc.RetryInfo",
+        "retryDelay": "48s"
+      }
+    ]
+  }
+}
+
+[24-Apr-2026 07:03:13 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:03:13 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:03:14 UTC] Gemini Attempt 1 Failed (429): {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-2.0-flash\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash\nPlease retry in 45.738500819s.",
+    "status": "RESOURCE_EXHAUSTED",
+    "details": [
+      {
+        "@type": "type.googleapis.com/google.rpc.Help",
+        "links": [
+          {
+            "description": "Learn more about Gemini API quotas",
+            "url": "https://ai.google.dev/gemini-api/docs/rate-limits"
+          }
+        ]
+      },
+      {
+        "@type": "type.googleapis.com/google.rpc.QuotaFailure",
+        "violations": [
+          {
+            "quotaMetric": "generativelanguage.googleapis.com/generate_content_free_tier_input_token_count",
+            "quotaId": "GenerateContentInputTokensPerModelPerMinute-FreeTier",
+            "quotaDimensions": {
+              "location": "global",
+              "model": "gemini-2.0-flash"
+            }
+          },
+          {
+            "quotaMetric": "generativelanguage.googleapis.com/generate_content_free_tier_requests",
+            "quotaId": "GenerateRequestsPerMinutePerProjectPerModel-FreeTier",
+            "quotaDimensions": {
+              "location": "global",
+              "model": "gemini-2.0-flash"
+            }
+          },
+          {
+            "quotaMetric": "generativelanguage.googleapis.com/generate_content_free_tier_requests",
+            "quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier",
+            "quotaDimensions": {
+              "location": "global",
+              "model": "gemini-2.0-flash"
+            }
+          }
+        ]
+      },
+      {
+        "@type": "type.googleapis.com/google.rpc.RetryInfo",
+        "retryDelay": "45s"
+      }
+    ]
+  }
+}
+
+[24-Apr-2026 07:03:50 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:03:50 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:03:50 UTC] Gemini Error (429) on Key AIzaSyAn... Model: gemini-2.0-flash
+[24-Apr-2026 07:03:51 UTC] Gemini Error (400) on Key AIzaSyC3... Model: gemini-2.0-flash
+[24-Apr-2026 07:03:51 UTC] Gemini Error (400) on Key AIzaSyC3... Model: gemini-1.5-flash
+[24-Apr-2026 07:03:51 UTC] Gemini Error (429) on Key AIzaSyA6... Model: gemini-2.0-flash
+[24-Apr-2026 07:03:52 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:03:53 UTC] Gemini Error (429) on Key AIzaSyAn... Model: gemini-2.0-flash
+[24-Apr-2026 07:03:53 UTC] Gemini Error (400) on Key AIzaSyC3... Model: gemini-2.0-flash
+[24-Apr-2026 07:03:53 UTC] Gemini Error (400) on Key AIzaSyC3... Model: gemini-1.5-flash
+[24-Apr-2026 07:03:54 UTC] Gemini Error (429) on Key AIzaSyA6... Model: gemini-2.0-flash
+[24-Apr-2026 07:03:55 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:03:55 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:03:56 UTC] Gemini Error (429) on Key AIzaSyAn... Model: gemini-2.0-flash
+[24-Apr-2026 07:03:56 UTC] Gemini Error (400) on Key AIzaSyC3... Model: gemini-2.0-flash
+[24-Apr-2026 07:03:56 UTC] Gemini Error (400) on Key AIzaSyC3... Model: gemini-1.5-flash
+[24-Apr-2026 07:03:56 UTC] Gemini Error (429) on Key AIzaSyA6... Model: gemini-2.0-flash
+[24-Apr-2026 07:06:37 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:06:37 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:06:38 UTC] Gemini Error (400) on Key AIzaSyAn... Model: gemini-1.5-flash
+[24-Apr-2026 07:06:38 UTC] Gemini Error (400) on Key AIzaSyAn... Model: gemini-2.0-flash
+[24-Apr-2026 07:06:38 UTC] Gemini Error (400) on Key AIzaSyA6... Model: gemini-1.5-flash
+[24-Apr-2026 07:06:38 UTC] Gemini Error (400) on Key AIzaSyA6... Model: gemini-2.0-flash
+[24-Apr-2026 07:06:38 UTC] Gemini Error (400) on Key AIzaSyC3... Model: gemini-1.5-flash
+[24-Apr-2026 07:06:39 UTC] Gemini Error (400) on Key AIzaSyC3... Model: gemini-2.0-flash
+[24-Apr-2026 07:06:40 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:06:41 UTC] Gemini Error (400) on Key AIzaSyAn... Model: gemini-1.5-flash
+[24-Apr-2026 07:06:41 UTC] Gemini Error (400) on Key AIzaSyAn... Model: gemini-2.0-flash
+[24-Apr-2026 07:06:42 UTC] Gemini Error (400) on Key AIzaSyA6... Model: gemini-1.5-flash
+[24-Apr-2026 07:06:42 UTC] Gemini Error (400) on Key AIzaSyA6... Model: gemini-2.0-flash
+[24-Apr-2026 07:06:42 UTC] Gemini Error (400) on Key AIzaSyC3... Model: gemini-1.5-flash
+[24-Apr-2026 07:06:42 UTC] Gemini Error (400) on Key AIzaSyC3... Model: gemini-2.0-flash
+[24-Apr-2026 07:06:43 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:06:43 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:06:44 UTC] Gemini Error (400) on Key AIzaSyAn... Model: gemini-1.5-flash
+[24-Apr-2026 07:06:44 UTC] Gemini Error (400) on Key AIzaSyAn... Model: gemini-2.0-flash
+[24-Apr-2026 07:06:44 UTC] Gemini Error (400) on Key AIzaSyA6... Model: gemini-1.5-flash
+[24-Apr-2026 07:06:45 UTC] Gemini Error (400) on Key AIzaSyA6... Model: gemini-2.0-flash
+[24-Apr-2026 07:06:45 UTC] Gemini Error (400) on Key AIzaSyC3... Model: gemini-1.5-flash
+[24-Apr-2026 07:06:45 UTC] Gemini Error (400) on Key AIzaSyC3... Model: gemini-2.0-flash
+[24-Apr-2026 07:07:16 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:07:16 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:07:17 UTC] Gemini Error (400) on Key AIzaSyAn... Model: gemini-1.5-flash. Body: {
+  "error": {
+    "code": 400,
+    "message": "Invalid JSON payload received. Unknown name \"responseMimeType\" at 'generation_config': Cannot find field.",
+    "status": "INVALID_ARGUMENT",
+    "details": [
+      {
+        "@type": "type.googleapis.com/google.rpc.BadRequest",
+        "fieldViolations": [
+          {
+            "field": "generation_config",
+            "description": "Invalid JSON payload received. Unknown name \"responseMimeType\" at 'generation_config': Cannot find field."
+          }
+        ]
+      }
+    ]
+  }
+}
+
+[24-Apr-2026 07:07:17 UTC] Gemini Error (400) on Key AIzaSyAn... Model: gemini-2.0-flash. Body: {
+  "error": {
+    "code": 400,
+    "message": "Invalid JSON payload received. Unknown name \"responseMimeType\" at 'generation_config': Cannot find field.",
+    "status": "INVALID_ARGUMENT",
+    "details": [
+      {
+        "@type": "type.googleapis.com/google.rpc.BadRequest",
+        "fieldViolations": [
+          {
+            "field": "generation_config",
+            "description": "Invalid JSON payload received. Unknown name \"responseMimeType\" at 'generation_config': Cannot find field."
+          }
+        ]
+      }
+    ]
+  }
+}
+
+[24-Apr-2026 07:07:17 UTC] Gemini Error (400) on Key AIzaSyA6... Model: gemini-1.5-flash. Body: {
+  "error": {
+    "code": 400,
+    "message": "Invalid JSON payload received. Unknown name \"responseMimeType\" at 'generation_config': Cannot find field.",
+    "status": "INVALID_ARGUMENT",
+    "details": [
+      {
+        "@type": "type.googleapis.com/google.rpc.BadRequest",
+        "fieldViolations": [
+          {
+            "field": "generation_config",
+            "description": "Invalid JSON payload received. Unknown name \"responseMimeType\" at 'generation_config': Cannot find field."
+          }
+        ]
+      }
+    ]
+  }
+}
+
+[24-Apr-2026 07:07:18 UTC] Gemini Error (400) on Key AIzaSyA6... Model: gemini-2.0-flash. Body: {
+  "error": {
+    "code": 400,
+    "message": "Invalid JSON payload received. Unknown name \"responseMimeType\" at 'generation_config': Cannot find field.",
+    "status": "INVALID_ARGUMENT",
+    "details": [
+      {
+        "@type": "type.googleapis.com/google.rpc.BadRequest",
+        "fieldViolations": [
+          {
+            "field": "generation_config",
+            "description": "Invalid JSON payload received. Unknown name \"responseMimeType\" at 'generation_config': Cannot find field."
+          }
+        ]
+      }
+    ]
+  }
+}
+
+[24-Apr-2026 07:07:18 UTC] Gemini Error (400) on Key AIzaSyC3... Model: gemini-1.5-flash. Body: {
+  "error": {
+    "code": 400,
+    "message": "Invalid JSON payload received. Unknown name \"responseMimeType\" at 'generation_config': Cannot find field.",
+    "status": "INVALID_ARGUMENT",
+    "details": [
+      {
+        "@type": "type.googleapis.com/google.rpc.BadRequest",
+        "fieldViolations": [
+          {
+            "field": "generation_config",
+            "description": "Invalid JSON payload received. Unknown name \"responseMimeType\" at 'generation_config': Cannot find field."
+          }
+        ]
+      }
+    ]
+  }
+}
+
+[24-Apr-2026 07:07:18 UTC] Gemini Error (400) on Key AIzaSyC3... Model: gemini-2.0-flash. Body: {
+  "error": {
+    "code": 400,
+    "message": "Invalid JSON payload received. Unknown name \"responseMimeType\" at 'generation_config': Cannot find field.",
+    "status": "INVALID_ARGUMENT",
+    "details": [
+      {
+        "@type": "type.googleapis.com/google.rpc.BadRequest",
+        "fieldViolations": [
+          {
+            "field": "generation_config",
+            "description": "Invalid JSON payload received. Unknown name \"responseMimeType\" at 'generation_config': Cannot find field."
+          }
+        ]
+      }
+    ]
+  }
+}
+
+[24-Apr-2026 07:07:19 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:07:20 UTC] Gemini Error (400) on Key AIzaSyAn... Model: gemini-1.5-flash. Body: {
+  "error": {
+    "code": 400,
+    "message": "Invalid JSON payload received. Unknown name \"responseMimeType\" at 'generation_config': Cannot find field.",
+    "status": "INVALID_ARGUMENT",
+    "details": [
+      {
+        "@type": "type.googleapis.com/google.rpc.BadRequest",
+        "fieldViolations": [
+          {
+            "field": "generation_config",
+            "description": "Invalid JSON payload received. Unknown name \"responseMimeType\" at 'generation_config': Cannot find field."
+          }
+        ]
+      }
+    ]
+  }
+}
+
+[24-Apr-2026 07:07:20 UTC] Gemini Error (400) on Key AIzaSyAn... Model: gemini-2.0-flash. Body: {
+  "error": {
+    "code": 400,
+    "message": "Invalid JSON payload received. Unknown name \"responseMimeType\" at 'generation_config': Cannot find field.",
+    "status": "INVALID_ARGUMENT",
+    "details": [
+      {
+        "@type": "type.googleapis.com/google.rpc.BadRequest",
+        "fieldViolations": [
+          {
+            "field": "generation_config",
+            "description": "Invalid JSON payload received. Unknown name \"responseMimeType\" at 'generation_config': Cannot find field."
+          }
+        ]
+      }
+    ]
+  }
+}
+
+[24-Apr-2026 07:07:20 UTC] Gemini Error (400) on Key AIzaSyA6... Model: gemini-1.5-flash. Body: {
+  "error": {
+    "code": 400,
+    "message": "Invalid JSON payload received. Unknown name \"responseMimeType\" at 'generation_config': Cannot find field.",
+    "status": "INVALID_ARGUMENT",
+    "details": [
+      {
+        "@type": "type.googleapis.com/google.rpc.BadRequest",
+        "fieldViolations": [
+          {
+            "field": "generation_config",
+            "description": "Invalid JSON payload received. Unknown name \"responseMimeType\" at 'generation_config': Cannot find field."
+          }
+        ]
+      }
+    ]
+  }
+}
+
+[24-Apr-2026 07:07:20 UTC] Gemini Error (400) on Key AIzaSyA6... Model: gemini-2.0-flash. Body: {
+  "error": {
+    "code": 400,
+    "message": "Invalid JSON payload received. Unknown name \"responseMimeType\" at 'generation_config': Cannot find field.",
+    "status": "INVALID_ARGUMENT",
+    "details": [
+      {
+        "@type": "type.googleapis.com/google.rpc.BadRequest",
+        "fieldViolations": [
+          {
+            "field": "generation_config",
+            "description": "Invalid JSON payload received. Unknown name \"responseMimeType\" at 'generation_config': Cannot find field."
+          }
+        ]
+      }
+    ]
+  }
+}
+
+[24-Apr-2026 07:07:20 UTC] Gemini Error (400) on Key AIzaSyC3... Model: gemini-1.5-flash. Body: {
+  "error": {
+    "code": 400,
+    "message": "Invalid JSON payload received. Unknown name \"responseMimeType\" at 'generation_config': Cannot find field.",
+    "status": "INVALID_ARGUMENT",
+    "details": [
+      {
+        "@type": "type.googleapis.com/google.rpc.BadRequest",
+        "fieldViolations": [
+          {
+            "field": "generation_config",
+            "description": "Invalid JSON payload received. Unknown name \"responseMimeType\" at 'generation_config': Cannot find field."
+          }
+        ]
+      }
+    ]
+  }
+}
+
+[24-Apr-2026 07:07:21 UTC] Gemini Error (400) on Key AIzaSyC3... Model: gemini-2.0-flash. Body: {
+  "error": {
+    "code": 400,
+    "message": "Invalid JSON payload received. Unknown name \"responseMimeType\" at 'generation_config': Cannot find field.",
+    "status": "INVALID_ARGUMENT",
+    "details": [
+      {
+        "@type": "type.googleapis.com/google.rpc.BadRequest",
+        "fieldViolations": [
+          {
+            "field": "generation_config",
+            "description": "Invalid JSON payload received. Unknown name \"responseMimeType\" at 'generation_config': Cannot find field."
+          }
+        ]
+      }
+    ]
+  }
+}
+
+[24-Apr-2026 07:07:22 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:07:22 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:07:23 UTC] Gemini Error (400) on Key AIzaSyAn... Model: gemini-1.5-flash. Body: {
+  "error": {
+    "code": 400,
+    "message": "Invalid JSON payload received. Unknown name \"responseMimeType\" at 'generation_config': Cannot find field.",
+    "status": "INVALID_ARGUMENT",
+    "details": [
+      {
+        "@type": "type.googleapis.com/google.rpc.BadRequest",
+        "fieldViolations": [
+          {
+            "field": "generation_config",
+            "description": "Invalid JSON payload received. Unknown name \"responseMimeType\" at 'generation_config': Cannot find field."
+          }
+        ]
+      }
+    ]
+  }
+}
+
+[24-Apr-2026 07:07:23 UTC] Gemini Error (400) on Key AIzaSyAn... Model: gemini-2.0-flash. Body: {
+  "error": {
+    "code": 400,
+    "message": "Invalid JSON payload received. Unknown name \"responseMimeType\" at 'generation_config': Cannot find field.",
+    "status": "INVALID_ARGUMENT",
+    "details": [
+      {
+        "@type": "type.googleapis.com/google.rpc.BadRequest",
+        "fieldViolations": [
+          {
+            "field": "generation_config",
+            "description": "Invalid JSON payload received. Unknown name \"responseMimeType\" at 'generation_config': Cannot find field."
+          }
+        ]
+      }
+    ]
+  }
+}
+
+[24-Apr-2026 07:07:23 UTC] Gemini Error (400) on Key AIzaSyA6... Model: gemini-1.5-flash. Body: {
+  "error": {
+    "code": 400,
+    "message": "Invalid JSON payload received. Unknown name \"responseMimeType\" at 'generation_config': Cannot find field.",
+    "status": "INVALID_ARGUMENT",
+    "details": [
+      {
+        "@type": "type.googleapis.com/google.rpc.BadRequest",
+        "fieldViolations": [
+          {
+            "field": "generation_config",
+            "description": "Invalid JSON payload received. Unknown name \"responseMimeType\" at 'generation_config': Cannot find field."
+          }
+        ]
+      }
+    ]
+  }
+}
+
+[24-Apr-2026 07:07:23 UTC] Gemini Error (400) on Key AIzaSyA6... Model: gemini-2.0-flash. Body: {
+  "error": {
+    "code": 400,
+    "message": "Invalid JSON payload received. Unknown name \"responseMimeType\" at 'generation_config': Cannot find field.",
+    "status": "INVALID_ARGUMENT",
+    "details": [
+      {
+        "@type": "type.googleapis.com/google.rpc.BadRequest",
+        "fieldViolations": [
+          {
+            "field": "generation_config",
+            "description": "Invalid JSON payload received. Unknown name \"responseMimeType\" at 'generation_config': Cannot find field."
+          }
+        ]
+      }
+    ]
+  }
+}
+
+[24-Apr-2026 07:07:23 UTC] Gemini Error (400) on Key AIzaSyC3... Model: gemini-1.5-flash. Body: {
+  "error": {
+    "code": 400,
+    "message": "Invalid JSON payload received. Unknown name \"responseMimeType\" at 'generation_config': Cannot find field.",
+    "status": "INVALID_ARGUMENT",
+    "details": [
+      {
+        "@type": "type.googleapis.com/google.rpc.BadRequest",
+        "fieldViolations": [
+          {
+            "field": "generation_config",
+            "description": "Invalid JSON payload received. Unknown name \"responseMimeType\" at 'generation_config': Cannot find field."
+          }
+        ]
+      }
+    ]
+  }
+}
+
+[24-Apr-2026 07:07:23 UTC] Gemini Error (400) on Key AIzaSyC3... Model: gemini-2.0-flash. Body: {
+  "error": {
+    "code": 400,
+    "message": "Invalid JSON payload received. Unknown name \"responseMimeType\" at 'generation_config': Cannot find field.",
+    "status": "INVALID_ARGUMENT",
+    "details": [
+      {
+        "@type": "type.googleapis.com/google.rpc.BadRequest",
+        "fieldViolations": [
+          {
+            "field": "generation_config",
+            "description": "Invalid JSON payload received. Unknown name \"responseMimeType\" at 'generation_config': Cannot find field."
+          }
+        ]
+      }
+    ]
+  }
+}
+
+[24-Apr-2026 07:07:44 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:07:44 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:07:45 UTC] Gemini Error (404) on Key AIzaSyAn... Model: gemini-1.5-flash. Msg: models/gemini-1.5-flash is not found for API version v1beta, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.
+[24-Apr-2026 07:07:45 UTC] Gemini Error (429) on Key AIzaSyAn... Model: gemini-2.0-flash. Msg: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-2.0-flash
+Please retry in 14.357129736s.
+[24-Apr-2026 07:07:45 UTC] Gemini Error (404) on Key AIzaSyA6... Model: gemini-1.5-flash. Msg: models/gemini-1.5-flash is not found for API version v1beta, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.
+[24-Apr-2026 07:07:46 UTC] Gemini Error (429) on Key AIzaSyA6... Model: gemini-2.0-flash. Msg: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+Please retry in 14.054510043s.
+[24-Apr-2026 07:07:46 UTC] Gemini Error (400) on Key AIzaSyC3... Model: gemini-1.5-flash. Msg: API key not valid. Please pass a valid API key.
+[24-Apr-2026 07:07:46 UTC] Gemini Error (400) on Key AIzaSyC3... Model: gemini-2.0-flash. Msg: API key not valid. Please pass a valid API key.
+[24-Apr-2026 07:07:47 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:07:48 UTC] Gemini Error (404) on Key AIzaSyAn... Model: gemini-1.5-flash. Msg: models/gemini-1.5-flash is not found for API version v1beta, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.
+[24-Apr-2026 07:07:48 UTC] Gemini Error (429) on Key AIzaSyAn... Model: gemini-2.0-flash. Msg: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+Please retry in 11.298355138s.
+[24-Apr-2026 07:07:48 UTC] Gemini Error (404) on Key AIzaSyA6... Model: gemini-1.5-flash. Msg: models/gemini-1.5-flash is not found for API version v1beta, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.
+[24-Apr-2026 07:07:49 UTC] Gemini Error (429) on Key AIzaSyA6... Model: gemini-2.0-flash. Msg: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-2.0-flash
+Please retry in 11.032208127s.
+[24-Apr-2026 07:07:49 UTC] Gemini Error (400) on Key AIzaSyC3... Model: gemini-1.5-flash. Msg: API key not valid. Please pass a valid API key.
+[24-Apr-2026 07:07:49 UTC] Gemini Error (400) on Key AIzaSyC3... Model: gemini-2.0-flash. Msg: API key not valid. Please pass a valid API key.
+[24-Apr-2026 07:07:50 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:07:50 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:07:51 UTC] Gemini Error (404) on Key AIzaSyAn... Model: gemini-1.5-flash. Msg: models/gemini-1.5-flash is not found for API version v1beta, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.
+[24-Apr-2026 07:07:51 UTC] Gemini Error (429) on Key AIzaSyAn... Model: gemini-2.0-flash. Msg: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+Please retry in 8.269333726s.
+[24-Apr-2026 07:07:51 UTC] Gemini Error (404) on Key AIzaSyA6... Model: gemini-1.5-flash. Msg: models/gemini-1.5-flash is not found for API version v1beta, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.
+[24-Apr-2026 07:07:52 UTC] Gemini Error (429) on Key AIzaSyA6... Model: gemini-2.0-flash. Msg: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+Please retry in 8.027521095s.
+[24-Apr-2026 07:07:52 UTC] Gemini Error (400) on Key AIzaSyC3... Model: gemini-1.5-flash. Msg: API key not valid. Please pass a valid API key.
+[24-Apr-2026 07:07:52 UTC] Gemini Error (400) on Key AIzaSyC3... Model: gemini-2.0-flash. Msg: API key not valid. Please pass a valid API key.
+[24-Apr-2026 07:09:07 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:09:07 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:09:08 UTC] Gemini Error (404) on Key AIzaSyAn... Model: gemini-1.5-flash. Msg: models/gemini-1.5-flash is not found for API version v1, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.
+[24-Apr-2026 07:09:09 UTC] Gemini Error (429) on Key AIzaSyAn... Model: gemini-2.0-flash. Msg: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+Please retry in 51.03797807s.
+[24-Apr-2026 07:09:09 UTC] Gemini Error (404) on Key AIzaSyA6... Model: gemini-1.5-flash. Msg: models/gemini-1.5-flash is not found for API version v1, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.
+[24-Apr-2026 07:09:09 UTC] Gemini Error (429) on Key AIzaSyA6... Model: gemini-2.0-flash. Msg: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+Please retry in 50.76273631s.
+[24-Apr-2026 07:09:09 UTC] Gemini Error (400) on Key AIzaSyC3... Model: gemini-1.5-flash. Msg: API key not valid. Please pass a valid API key.
+[24-Apr-2026 07:09:09 UTC] Gemini Error (400) on Key AIzaSyC3... Model: gemini-2.0-flash. Msg: API key not valid. Please pass a valid API key.
+[24-Apr-2026 07:09:10 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:09:11 UTC] Gemini Error (404) on Key AIzaSyAn... Model: gemini-1.5-flash. Msg: models/gemini-1.5-flash is not found for API version v1, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.
+[24-Apr-2026 07:09:11 UTC] Gemini Error (429) on Key AIzaSyAn... Model: gemini-2.0-flash. Msg: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-2.0-flash
+Please retry in 48.059577232s.
+[24-Apr-2026 07:09:12 UTC] Gemini Error (404) on Key AIzaSyA6... Model: gemini-1.5-flash. Msg: models/gemini-1.5-flash is not found for API version v1, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.
+[24-Apr-2026 07:09:12 UTC] Gemini Error (429) on Key AIzaSyA6... Model: gemini-2.0-flash. Msg: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+Please retry in 47.793322708s.
+[24-Apr-2026 07:09:12 UTC] Gemini Error (400) on Key AIzaSyC3... Model: gemini-1.5-flash. Msg: API key not valid. Please pass a valid API key.
+[24-Apr-2026 07:09:12 UTC] Gemini Error (400) on Key AIzaSyC3... Model: gemini-2.0-flash. Msg: API key not valid. Please pass a valid API key.
+[24-Apr-2026 07:09:13 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:09:13 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:09:14 UTC] Gemini Error (404) on Key AIzaSyAn... Model: gemini-1.5-flash. Msg: models/gemini-1.5-flash is not found for API version v1, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.
+[24-Apr-2026 07:09:14 UTC] Gemini Error (429) on Key AIzaSyAn... Model: gemini-2.0-flash. Msg: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+Please retry in 45.06405931s.
+[24-Apr-2026 07:09:15 UTC] Gemini Error (404) on Key AIzaSyA6... Model: gemini-1.5-flash. Msg: models/gemini-1.5-flash is not found for API version v1, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.
+[24-Apr-2026 07:09:15 UTC] Gemini Error (429) on Key AIzaSyA6... Model: gemini-2.0-flash. Msg: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-2.0-flash
+Please retry in 44.782559882s.
+[24-Apr-2026 07:09:15 UTC] Gemini Error (400) on Key AIzaSyC3... Model: gemini-1.5-flash. Msg: API key not valid. Please pass a valid API key.
+[24-Apr-2026 07:09:15 UTC] Gemini Error (400) on Key AIzaSyC3... Model: gemini-2.0-flash. Msg: API key not valid. Please pass a valid API key.
+[24-Apr-2026 07:10:21 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:10:21 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:10:22 UTC] Gemini Error (404) on Key AIzaSyAn... Model: models/gemini-1.5-flash. Msg: models/gemini-1.5-flash is not found for API version v1, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.
+[24-Apr-2026 07:10:22 UTC] Gemini Error (429) on Key AIzaSyAn... Model: models/gemini-2.0-flash. Msg: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+Please retry in 37.843633435s.
+[24-Apr-2026 07:10:22 UTC] Gemini Error (404) on Key AIzaSyA6... Model: models/gemini-1.5-flash. Msg: models/gemini-1.5-flash is not found for API version v1, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.
+[24-Apr-2026 07:10:22 UTC] Gemini Error (429) on Key AIzaSyA6... Model: models/gemini-2.0-flash. Msg: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+Please retry in 37.330550965s.
+[24-Apr-2026 07:10:22 UTC] Gemini Error (400) on Key AIzaSyC3... Model: models/gemini-1.5-flash. Msg: API key not valid. Please pass a valid API key.
+[24-Apr-2026 07:10:22 UTC] Gemini Error (400) on Key AIzaSyC3... Model: models/gemini-2.0-flash. Msg: API key not valid. Please pass a valid API key.
+[24-Apr-2026 07:10:24 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:10:25 UTC] Gemini Error (404) on Key AIzaSyAn... Model: models/gemini-1.5-flash. Msg: models/gemini-1.5-flash is not found for API version v1, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.
+[24-Apr-2026 07:10:25 UTC] Gemini Error (429) on Key AIzaSyAn... Model: models/gemini-2.0-flash. Msg: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-2.0-flash
+Please retry in 34.63246135s.
+[24-Apr-2026 07:10:25 UTC] Gemini Error (404) on Key AIzaSyA6... Model: models/gemini-1.5-flash. Msg: models/gemini-1.5-flash is not found for API version v1, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.
+[24-Apr-2026 07:10:25 UTC] Gemini Error (429) on Key AIzaSyA6... Model: models/gemini-2.0-flash. Msg: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+Please retry in 34.347279326s.
+[24-Apr-2026 07:10:25 UTC] Gemini Error (400) on Key AIzaSyC3... Model: models/gemini-1.5-flash. Msg: API key not valid. Please pass a valid API key.
+[24-Apr-2026 07:10:25 UTC] Gemini Error (400) on Key AIzaSyC3... Model: models/gemini-2.0-flash. Msg: API key not valid. Please pass a valid API key.
+[24-Apr-2026 07:10:27 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:10:27 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:10:28 UTC] Gemini Error (404) on Key AIzaSyAn... Model: models/gemini-1.5-flash. Msg: models/gemini-1.5-flash is not found for API version v1, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.
+[24-Apr-2026 07:10:28 UTC] Gemini Error (429) on Key AIzaSyAn... Model: models/gemini-2.0-flash. Msg: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-2.0-flash
+Please retry in 31.621080387s.
+[24-Apr-2026 07:10:28 UTC] Gemini Error (404) on Key AIzaSyA6... Model: models/gemini-1.5-flash. Msg: models/gemini-1.5-flash is not found for API version v1, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.
+[24-Apr-2026 07:10:28 UTC] Gemini Error (429) on Key AIzaSyA6... Model: models/gemini-2.0-flash. Msg: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-2.0-flash
+Please retry in 31.364817468s.
+[24-Apr-2026 07:10:28 UTC] Gemini Error (400) on Key AIzaSyC3... Model: models/gemini-1.5-flash. Msg: API key not valid. Please pass a valid API key.
+[24-Apr-2026 07:10:28 UTC] Gemini Error (400) on Key AIzaSyC3... Model: models/gemini-2.0-flash. Msg: API key not valid. Please pass a valid API key.
+[24-Apr-2026 07:10:32 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:10:32 UTC] Gemini Error (404) on Key AIzaSyAn... Model: models/gemini-1.5-flash. Msg: models/gemini-1.5-flash is not found for API version v1, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.
+[24-Apr-2026 07:10:33 UTC] Gemini Error (429) on Key AIzaSyAn... Model: models/gemini-2.0-flash. Msg: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+Please retry in 26.962038666s.
+[24-Apr-2026 07:10:33 UTC] Gemini Error (404) on Key AIzaSyA6... Model: models/gemini-1.5-flash. Msg: models/gemini-1.5-flash is not found for API version v1, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.
+[24-Apr-2026 07:10:33 UTC] Gemini Error (429) on Key AIzaSyA6... Model: models/gemini-2.0-flash. Msg: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+Please retry in 26.675839874s.
+[24-Apr-2026 07:10:33 UTC] Gemini Error (400) on Key AIzaSyC3... Model: models/gemini-1.5-flash. Msg: API key not valid. Please pass a valid API key.
+[24-Apr-2026 07:10:33 UTC] Gemini Error (400) on Key AIzaSyC3... Model: models/gemini-2.0-flash. Msg: API key not valid. Please pass a valid API key.
+[24-Apr-2026 07:10:35 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:10:35 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:10:35 UTC] Gemini Error (404) on Key AIzaSyAn... Model: models/gemini-1.5-flash. Msg: models/gemini-1.5-flash is not found for API version v1, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.
+[24-Apr-2026 07:10:36 UTC] Gemini Error (429) on Key AIzaSyAn... Model: models/gemini-2.0-flash. Msg: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-2.0-flash
+Please retry in 23.949409952s.
+[24-Apr-2026 07:10:36 UTC] Gemini Error (404) on Key AIzaSyA6... Model: models/gemini-1.5-flash. Msg: models/gemini-1.5-flash is not found for API version v1, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.
+[24-Apr-2026 07:10:36 UTC] Gemini Error (429) on Key AIzaSyA6... Model: models/gemini-2.0-flash. Msg: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+Please retry in 23.388478307s.
+[24-Apr-2026 07:10:36 UTC] Gemini Error (400) on Key AIzaSyC3... Model: models/gemini-1.5-flash. Msg: API key not valid. Please pass a valid API key.
+[24-Apr-2026 07:10:36 UTC] Gemini Error (400) on Key AIzaSyC3... Model: models/gemini-2.0-flash. Msg: API key not valid. Please pass a valid API key.
+[24-Apr-2026 07:10:38 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:10:39 UTC] Gemini Error (404) on Key AIzaSyAn... Model: models/gemini-1.5-flash. Msg: models/gemini-1.5-flash is not found for API version v1, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.
+[24-Apr-2026 07:10:39 UTC] Gemini Error (429) on Key AIzaSyAn... Model: models/gemini-2.0-flash. Msg: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-2.0-flash
+Please retry in 20.669293682s.
+[24-Apr-2026 07:10:39 UTC] Gemini Error (404) on Key AIzaSyA6... Model: models/gemini-1.5-flash. Msg: models/gemini-1.5-flash is not found for API version v1, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.
+[24-Apr-2026 07:10:39 UTC] Gemini Error (429) on Key AIzaSyA6... Model: models/gemini-2.0-flash. Msg: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-2.0-flash
+Please retry in 20.417136665s.
+[24-Apr-2026 07:10:39 UTC] Gemini Error (400) on Key AIzaSyC3... Model: models/gemini-1.5-flash. Msg: API key not valid. Please pass a valid API key.
+[24-Apr-2026 07:10:39 UTC] Gemini Error (400) on Key AIzaSyC3... Model: models/gemini-2.0-flash. Msg: API key not valid. Please pass a valid API key.
+[24-Apr-2026 07:13:00 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:13:00 UTC] --- Scoring Request Started ---
+  [24-Apr-2026 07:13:58 UTC] --- Scoring Request Started ---
+[24-Apr-2026 07:13:58 UTC] --- Scoring Request Started ---
