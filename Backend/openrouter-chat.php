@@ -20,9 +20,6 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 $envFilePath = __DIR__ . '/../Frontend/.env';
 $envVars = [];
 
-error_log("ENV PATH: " . $envFilePath); //my
-error_log("FILE EXISTS: " . (file_exists($envFilePath) ? "YES" : "NO")); //my
-
 if (file_exists($envFilePath)) {
     $lines = file($envFilePath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
     foreach ($lines as $line) {
@@ -45,9 +42,6 @@ if (file_exists($envFilePath)) {
 } else {
     error_log("OpenRouter Chat Error: Could not find .env file at $envFilePath");
 }
-
-error_log("PARSED ENV:"); //my
-error_log(print_r($envVars, true)); //my
 
 $API_KEYS = [
     $envVars['VITE_OPENROUTER_API_KEY_1'] ?? '',

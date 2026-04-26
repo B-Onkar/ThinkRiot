@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { BASE_URL } from '../../config';
 
 const ProfileModal = ({ isOpen, onClose }) => {
   const [isChangingPassword, setIsChangingPassword] = useState(false);
@@ -27,7 +28,7 @@ const ProfileModal = ({ isOpen, onClose }) => {
 
   const fetchStats = async (userId) => {
     try {
-      const res = await fetch(`http://localhost:8000/profile.php?action=stats&user_id=${userId}`);
+      const res = await fetch(`${BASE_URL}/profile.php?action=stats&user_id=${userId}`);
       const data = await res.json();
       if (data.success) {
         setStats(data.stats);
@@ -55,7 +56,7 @@ const ProfileModal = ({ isOpen, onClose }) => {
 
     setPasswordLoading(true);
     try {
-      const res = await fetch('http://localhost:8000/change-password.php', {
+      const res = await fetch(`${BASE_URL}/change-password.php`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

@@ -1,4 +1,5 @@
 import Layout from "../Layout";
+import { BASE_URL } from "../../../config";
 import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { useState } from "react";
@@ -21,7 +22,7 @@ const SignUp = () => {
     setError("");
     setLoading(true);
     try {
-      const res = await fetch("http://localhost:8000/sign-up.php", {
+      const res = await fetch(`${BASE_URL}/sign-up.php`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),

@@ -2,8 +2,9 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Send, Bot, User, Loader2, Sparkles, Mic, MicOff, Volume2, VolumeX } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { BASE_URL } from '../config';
 
-const BACKEND_URL = 'http://localhost:8000/chat.php';
+const BACKEND_URL = `${BASE_URL}/chat.php`;
 
 const MODEL_MAP = {
   DeepSeek: 'deepseek-v3.1:671b-cloud',

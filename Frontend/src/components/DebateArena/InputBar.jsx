@@ -66,7 +66,7 @@ const InputBar = ({
               )}
               <button
                 className="p-2.5 bg-white hover:bg-gray-200 text-black rounded-full transition-colors shadow-lg flex items-center justify-center w-11 h-11 disabled:opacity-50 disabled:cursor-not-allowed"
-                disabled={!inputValue.trim() && !isGenerating}
+                disabled={!inputValue.trim() || isGenerating}
                 onClick={onSend}
               >
                 <span className="material-symbols-outlined text-[20px]">arrow_upward</span>

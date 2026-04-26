@@ -21,7 +21,7 @@ const SignIn = () => {
     setError("");
     setLoading(true);
     try {
-      const res = await fetch("http://localhost:8000/sign-in.php", {
+      const res = await fetch(`${BASE_URL}/sign-in.php`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),

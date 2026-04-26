@@ -10,7 +10,7 @@ import SearchModal from '../components/DebateArena/SearchModal';
 import ProfileModal from '../components/DebateArena/ProfileModal';
 import NewDebateModal from '../components/DebateArena/NewDebateModal';
 
-import { OPENROUTER_CONFIG } from '../config';
+import { BASE_URL, OPENROUTER_CONFIG } from '../config';
 
 const OPENROUTER_URL = OPENROUTER_CONFIG.apiUrl;
 const OPENROUTER_API_KEY = OPENROUTER_CONFIG.apiKey;
@@ -84,6 +84,7 @@ const DebateArena = () => {
 
   // API
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isChatLoading, setIsChatLoading] = useState(false);
   const [warningCount, setWarningCount] = useState(0);
 
   // Timer
@@ -130,7 +131,8 @@ const DebateArena = () => {
             modelName: d.model_name,
             messages: [],
             pinned: d.pinned,
-            createdAt: d.created_at
+            createdAt: d.created_at,
+            isScored: d.is_scored // Assume backend provides this or we check if scores exist
           }));
           setChats(prev => [...prev, ...dbChats]);
         }
@@ -180,7 +182,10 @@ const DebateArena = () => {
 
   // ─── Timer ──────────────────────────────────────────────
   useEffect(() => {
-    if (!currentChatId) return;
+    if (!currentChatId || showOpeningSelector || currentChat?.isScored) {
+      setSessionDuration('00:00');
+      return;
+    }
     timerStartRef.current = Date.now();
     const interval = setInterval(() => {
       const diff = Math.floor((Date.now() - timerStartRef.current) / 1000);
@@ -189,7 +194,7 @@ const DebateArena = () => {
       setSessionDuration(`${m}:${s}`);
     }, 1000);
     return () => clearInterval(interval);
-  }, [currentChatId]);
+  }, [currentChatId, showOpeningSelector, currentChat?.isScored]);
 
   // ─── Keyboard shortcuts ─────────────────────────────────
   useEffect(() => {
@@ -387,6 +392,12 @@ const DebateArena = () => {
         if (done) break;
 
         const chunk = decoder.decode(value, { stream: true });
+        
+        // Handle Rate Limit Error (429)
+        if (chunk.includes('"code":429') || chunk.includes('rate-limited')) {
+          throw new Error("MODEL_RATE_LIMITED");
+        }
+
         const lines = chunk.split('\n').filter(l => l.trim());
 
         for (const line of lines) {
@@ -417,7 +428,7 @@ const DebateArena = () => {
       // Finalize
       const finalTimestamp = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
       let finalContent = assistantContent || 'The opponent remained silent.';
-      
+
       const isOffTopic = finalContent.includes('[OFF_TOPIC]');
       if (isOffTopic) {
         finalContent = finalContent.replace('[OFF_TOPIC]', '').trim();
@@ -437,21 +448,30 @@ const DebateArena = () => {
 
       // Save AI message to DB
       if (assistantContent) saveMessageToDB('ai', assistantContent, currentChat.modelName, finalTimestamp);
+      setIsGenerating(false);
     } catch (error) {
       if (error.name === 'AbortError') return;
       console.error(error);
+      
+      let errorMessage = "The opponent remained silent.";
+      if (error.message === "MODEL_RATE_LIMITED") {
+        errorMessage = "The model is experiencing high demand. Please try again later.";
+      }
+
       setMessages(prev => {
         const updated = [...prev];
         updated[updated.length - 1] = {
           ...updated[updated.length - 1],
-          content: `The opponent remained silent.`,
+          content: errorMessage,
           timestamp: new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }),
-          isGenerating: false
+          isGenerating: false,
+          isError: error.message === "MODEL_RATE_LIMITED"
         };
         return updated;
       });
+      setIsGenerating(false);
       console.error('Silent API Error:', error);
-      // We don't show the error to the user. 
+      // We don't show the error to the user if it's not a rate limit. 
       // The timeout started by startGenerationTimeout() will handle it after 1 minute.
     } finally {
       // Note: We don't set isGenerating(false) here because if it's an error, 
@@ -560,6 +580,7 @@ const DebateArena = () => {
 
         // Save AI opening statement to DB
         if (content) saveMessageToDB('ai', content, currentChat.modelName, ts);
+        setIsGenerating(false);
       } catch (error) {
         if (error.name !== 'AbortError') {
           console.error(error);
@@ -694,6 +715,7 @@ const DebateArena = () => {
       });
 
       if (content) saveMessageToDB('ai', content, currentChat?.modelName, ts);
+      setIsGenerating(false);
     } catch (error) {
       if (error.name !== 'AbortError') {
         console.error(error);
@@ -714,20 +736,52 @@ const DebateArena = () => {
     }
   };
 
+  // ─── Leave Debate ─────────────────────────────────────────
+  const handleLeaveDebate = async () => {
+    if (messages.length === 0) {
+      if (window.confirm("You are leaving an empty debate. Please do not do this frequently.")) {
+        navigate('/');
+      }
+    } else {
+      if (window.confirm("Leaving this debate midway will cost you 50 XP. Are you sure?")) {
+        // Deduct XP
+        try {
+          await fetch(`${BASE_URL}/profile.php?action=deduct_xp`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ user_id: user?.id, amount: 50 })
+          });
+        } catch (e) {
+          console.error("Failed to deduct XP:", e);
+        }
+        navigate('/');
+      }
+    }
+  };
+
   // ─── End Debate ─────────────────────────────────────────
   const [isScoringDebate, setIsScoringDebate] = useState(false);
 
-  const handleEndDebate = async () => {
+  const handleEndDebate = async (retryArg = 0) => {
     if (!hasUserInput) return;
-    stopSpeaking();
-    if (recognitionRef.current) recognitionRef.current.stop();
-    if (abortControllerRef.current) abortControllerRef.current.abort();
+    // stopSpeaking();
+    // if (recognitionRef.current) recognitionRef.current.stop();
+    // if (abortControllerRef.current) abortControllerRef.current.abort();
+     // If called from onClick, retryArg is the event object. Default to 0.
+    const retryCount = typeof retryArg === 'number' ? retryArg : 0;
+    
+    if (retryCount === 0) {
+      stopSpeaking();
+      if (recognitionRef.current) recognitionRef.current.stop();
+      if (abortControllerRef.current) abortControllerRef.current.abort();
+      setIsScoringDebate(true);
+    }
 
     // Attempt scoring
-    setIsScoringDebate(true);
+    // setIsScoringDebate(true);
     try {
       const chat = chats.find(c => c.id === currentChatId);
-      const res = await fetch('http://localhost:8000/scoring.php', {
+      const res = await fetch(`${BASE_URL}/scoring.php`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -741,6 +795,9 @@ const DebateArena = () => {
           })),
         }),
       });
+
+      if (!res.ok) throw new Error("Network response was not ok");
+
       const data = await res.json();
       if (data.success && data.scores) {
         navigate('/debate/score', {
@@ -750,15 +807,25 @@ const DebateArena = () => {
             modelName: chat?.modelName || 'AI',
           }
         });
+        setIsScoringDebate(false);
         return;
       } else {
-        alert(data.message || 'Scoring failed on the server.');
+        throw new Error(data.message || "Scoring logic failed");
       }
     } catch (e) {
-      console.error('Scoring failed:', e);
-      alert('An error occurred while generating the score. Please check the server logs. Details: ' + e.message);
-    } finally {
-      setIsScoringDebate(false);
+    //   console.error('Scoring failed:', e);
+    //   alert('An error occurred while generating the score. Please check the server logs. Details: ' + e.message);
+    // } finally {
+    //   setIsScoringDebate(false);
+      console.error(`Scoring attempt ${retryCount + 1} failed:`, e);
+      if (retryCount < 2) {
+        // Silent retry after 1.5s
+        setTimeout(() => handleEndDebate(retryCount + 1), 1500);
+      } else {
+        setIsScoringDebate(false);
+        // If everything fails, maybe just go back home or show a subtle message
+        // but the user said "not showing anything to user side"
+      }
     }
   };
 
@@ -788,9 +855,10 @@ const DebateArena = () => {
   // ─── Load messages when switching to a DB debate ────────
   const handleSelectChat = async (id) => {
     setCurrentChatId(id);
-    setShowOpeningSelector(false);
     const chat = chats.find(c => c.id === id);
+    setShowOpeningSelector(chat?.messages?.length === 0);
     if (chat?.dbId && chat.messages.length === 0) {
+      setIsChatLoading(true);
       try {
         const data = await debateAPI.get(chat.dbId);
         if (data.success && data.messages?.length > 0) {
@@ -807,6 +875,7 @@ const DebateArena = () => {
           ));
         }
       } catch (e) { console.error('Failed to load messages:', e); }
+      finally { setIsChatLoading(false); }
     }
     setDbDebateId(chat?.dbId || null);
   };
@@ -932,6 +1001,7 @@ const DebateArena = () => {
           sessionDuration={sessionDuration}
           canEndDebate={hasUserInput}
           onEndDebate={handleEndDebate}
+          onLeaveDebate={handleLeaveDebate}
           isScoring={isScoringDebate}
           warningCount={warningCount}
         />
@@ -968,6 +1038,7 @@ const DebateArena = () => {
         {(!showOpeningSelector || messages.length > 0) && (
           <ChatArea
             messages={messages}
+            isLoading={isChatLoading}
             onEdit={handleEdit}
             onCopy={handleCopy}
             onPlay={handlePlay}

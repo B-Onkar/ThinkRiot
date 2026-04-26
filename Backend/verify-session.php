@@ -20,7 +20,7 @@ if (empty($sessionToken)) {
 
 try {
     $result = neon_query(
-        "SELECT id, full_name, email, username, created_at FROM users WHERE session_token = $1",
+        "SELECT id, full_name, email, username, exp, created_at FROM users WHERE session_token = $1",
         [$sessionToken]
     );
 

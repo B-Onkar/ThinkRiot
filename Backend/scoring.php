@@ -149,7 +149,7 @@ curl_setopt_array($ch, [
 $response = curl_exec($ch);
 $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 $error = curl_error($ch);
-curl_close($ch);
+unset($ch);
 
 if ($error) {
     http_response_code(500);
@@ -277,6 +277,54 @@ try {
 } catch (Exception $e) {
     error_log("Score save error: " . $e->getMessage());
 }
+
+// Calculate win streak (consecutive wins from most recent)
+$winStreak = 0;
+try {
+    $streakResult = neon_query(
+        "SELECT winner FROM debate_scores WHERE user_id = $1 ORDER BY created_at DESC",
+        [$userId]
+    );
+    foreach (($streakResult['rows'] ?? []) as $row) {
+        if ($row['winner'] === 'user') {
+            $winStreak++;
+        } else {
+            break;
+        }
+    }
+} catch (Exception $e) {
+    error_log("Streak calc error: " . $e->getMessage());
+}
+
+// Calculate EXP
+$earnedExp = round($userTotal);
+$streakBonus = 0;
+
+if ($scores['winner'] === 'user') {
+    $earnedExp += 20; // Base Bonus for winning
+    $streakBonus = $winStreak * 5; // Extra bonus based on streak
+    $earnedExp += $streakBonus;
+}
+
+// Update User EXP
+$newTotalExp = 0;
+if ($userId > 0) {
+    try {
+        // First get current exp
+        $userData = neon_query("SELECT exp FROM users WHERE id = $1", [$userId]);
+        $currentExp = intval($userData['rows'][0]['exp'] ?? 0);
+        $newTotalExp = $currentExp + $earnedExp;
+        
+        // Update exp
+        neon_query("UPDATE users SET exp = $1 WHERE id = $2", [$newTotalExp, $userId]);
+    } catch (Exception $e) {
+        error_log("Exp update error: " . $e->getMessage());
+    }
+}
+$scores['user']['earned_exp'] = $earnedExp;
+$scores['user']['streak_bonus'] = $streakBonus;
+$scores['user']['current_streak'] = $winStreak;
+$scores['user']['total_exp'] = $newTotalExp;
 
 echo json_encode([
     "success" => true,

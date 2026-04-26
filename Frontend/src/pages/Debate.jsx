@@ -17,12 +17,15 @@ const Debate = () => {
   useEffect(() => {
     const loadVoices = () => {
       const v = window.speechSynthesis?.getVoices() || [];
-      if (v.length > 0) {
-        setVoices(v);
+      // Filter out voices that might not be fully available
+      const availableVoices = v.filter(voice => voice.name && voice.lang);
+      
+      if (availableVoices.length > 0) {
+        setVoices(availableVoices);
         // default to first English voice
-        const defaultVoice = v.find(voice => voice.lang.startsWith('en') && voice.name.includes('Google'))
-          || v.find(voice => voice.lang.startsWith('en'))
-          || v[0];
+        const defaultVoice = availableVoices.find(voice => voice.lang.startsWith('en') && voice.name.includes('Google'))
+          || availableVoices.find(voice => voice.lang.startsWith('en'))
+          || availableVoices[0];
         if (defaultVoice && !selectedVoice) {
           setSelectedVoice(defaultVoice.name);
         }

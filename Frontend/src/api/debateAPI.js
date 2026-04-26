@@ -1,5 +1,5 @@
-// Debate Database API helper
-const API_BASE = 'http://localhost:8000/debates.php';
+import { BASE_URL } from '../config';
+const API_BASE = `${BASE_URL}/debates.php`;
 
 export const debateAPI = {
   // List all debates for a user

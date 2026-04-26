@@ -10,6 +10,8 @@ import NotFound from './pages/NotFound';
 import SignIn from './routes/auth/sign-in/page'
 import SignUp from './routes/auth/sign-up/page'
 import DebateScorePageDummy from './pages/DebateScorePageDummy';
+import Profile from './pages/Profile';
+import { BASE_URL } from './config';
 
 const App = () => {
   const navigate = useNavigate();
@@ -22,7 +24,7 @@ const App = () => {
       const userDataStr = localStorage.getItem('user');
       
       if (!userDataStr) {
-        if (!isAuthPage) {
+        if (!isAuthPage && location.pathname !== '/') {
           navigate('/sign-in');
         }
         setIsVerifying(false);
@@ -38,7 +40,7 @@ const App = () => {
             return;
         }
 
-        const res = await fetch("http://localhost:8000/verify-session.php", {
+        const res = await fetch(`${BASE_URL}/verify-session.php`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ session_token: user.session_token })
@@ -52,7 +54,7 @@ const App = () => {
           }
         } else {
           localStorage.removeItem('user');
-          if (!isAuthPage) {
+          if (!isAuthPage && location.pathname !== '/') {
             navigate('/sign-in');
           }
         }
@@ -80,6 +82,7 @@ const App = () => {
         <Route path="/debate/arena" element={<DebateArena2/>} />
         <Route path="/debate/score" element={<DebateScorePage/>} />
         <Route path="/debate-dummy" element={<DebateScorePageDummy/>} />
+        <Route path="/profile" element={<Profile/>} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </div>

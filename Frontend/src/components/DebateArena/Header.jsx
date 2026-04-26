@@ -1,6 +1,6 @@
 import React from 'react';
 
-const Header = ({ topic, sessionDuration, canEndDebate, onEndDebate, isScoring, warningCount }) => {
+const Header = ({ topic, sessionDuration, canEndDebate, onEndDebate, onLeaveDebate, isScoring, warningCount }) => {
   return (
     <header className="h-16 border-b border-[#1f1f1f] flex items-center justify-between px-8 bg-[#050505]/80 backdrop-blur-md z-10 sticky top-0">
       <div className="flex items-center gap-4">
@@ -23,27 +23,35 @@ const Header = ({ topic, sessionDuration, canEndDebate, onEndDebate, isScoring, 
           </div>
         )}
       </div>
-      <button
-        onClick={onEndDebate}
-        disabled={!canEndDebate || isScoring}
-        className={`px-4 py-1.5 rounded-full border text-xs font-medium tracking-wide transition-colors ${
-          isScoring
-            ? 'border-yellow-500/30 text-yellow-400 cursor-wait'
-            : canEndDebate
-              ? 'border-red-500/30 text-red-400 hover:bg-red-500/10 cursor-pointer'
-              : 'border-gray-700 text-gray-600 cursor-not-allowed opacity-50'
-        }`}
-      >
-        {isScoring ? (
-          <span className="flex items-center gap-2">
-            <svg className="animate-spin w-3 h-3" viewBox="0 0 24 24" fill="none">
-              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
-            </svg>
-            Scoring...
-          </span>
-        ) : 'End Debate'}
-      </button>
+      <div className="flex gap-3">
+        <button
+          onClick={onLeaveDebate}
+          className="px-4 py-1.5 rounded-full border border-gray-700 text-gray-400 hover:bg-white/10 hover:text-white text-xs font-medium tracking-wide transition-colors"
+        >
+          Leave
+        </button>
+        <button
+          onClick={onEndDebate}
+          disabled={!canEndDebate || isScoring}
+          className={`px-4 py-1.5 rounded-full border text-xs font-medium tracking-wide transition-colors ${
+            isScoring
+              ? 'border-yellow-500/30 text-yellow-400 cursor-wait'
+              : canEndDebate
+                ? 'border-red-500/30 text-red-400 hover:bg-red-500/10 cursor-pointer'
+                : 'border-gray-700 text-gray-600 cursor-not-allowed opacity-50'
+          }`}
+        >
+          {isScoring ? (
+            <span className="flex items-center gap-2">
+              <svg className="animate-spin w-3 h-3" viewBox="0 0 24 24" fill="none">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+              </svg>
+              Scoring...
+            </span>
+          ) : 'End Debate'}
+        </button>
+      </div>
     </header>
   );
 };

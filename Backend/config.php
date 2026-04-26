@@ -51,7 +51,7 @@ function neon_query(string $sql, array $params = []): array {
     $response = curl_exec($ch);
     $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
     $error    = curl_error($ch);
-    curl_close($ch);
+    unset($ch);
 
     if ($error) {
         throw new Exception("Curl error: " . $error);
@@ -76,6 +76,7 @@ try {
             email VARCHAR(255) UNIQUE NOT NULL,
             username VARCHAR(100) UNIQUE NOT NULL,
             password_hash VARCHAR(255) NOT NULL,
+            exp INTEGER DEFAULT 0,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     ");

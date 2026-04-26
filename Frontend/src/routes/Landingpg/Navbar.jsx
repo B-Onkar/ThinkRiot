@@ -45,7 +45,7 @@ function Navigation({ val }) {
       </li>
       <li className="nav-li ml-2">
         {user ? (
-          <button onClick={handleLogout} className="px-5 py-2 font-semibold text-black transition-colors rounded-full bg-aqua hover:bg-white text-sm">Logout</button>
+          <Link to="/profile" className="px-5 py-2 font-semibold text-black transition-colors rounded-full bg-aqua hover:bg-white text-sm">Profile</Link>
         ) : (
           <Link to="/sign-in" className="px-5 py-2 font-semibold text-black transition-colors rounded-full bg-aqua hover:bg-white text-sm">Login</Link>
         )}

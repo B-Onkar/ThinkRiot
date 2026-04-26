@@ -62,7 +62,7 @@ try {
     $result = neon_query(
         "INSERT INTO users (full_name, email, username, password_hash, session_token)
          VALUES ($1, $2, $3, $4, $5)
-         RETURNING id, full_name, email, username, session_token, created_at",
+         RETURNING id, full_name, email, username, session_token, exp, created_at",
         [$fullName, $email, $username, $passwordHash, $sessionToken]
     );
 
