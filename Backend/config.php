@@ -1,8 +1,33 @@
 <?php
+/**
+ * Load environment variables from .env file
+ */
+function load_env($filePath) {
+    if (!file_exists($filePath)) return [];
+    $env = [];
+    $lines = file($filePath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    foreach ($lines as $line) {
+        $line = trim($line);
+        if (empty($line) || strpos($line, '#') === 0) continue;
+        $parts = explode('=', $line, 2);
+        if (count($parts) === 2) {
+            $key = trim($parts[0]);
+            // Remove UTF-8 BOM if present
+            if (substr($key, 0, 3) === "\xEF\xBB\xBF") $key = substr($key, 3);
+            $val = trim($parts[1]);
+            $val = trim($val, "\"'");
+            $env[$key] = $val;
+        }
+    }
+    return $env;
+}
+
+$env = load_env(__DIR__ . '/../Frontend/.env');
+
 // CORS headers for Vite dev server
-header("Access-Control-Allow-Origin: http://localhost:5173");
+header("Access-Control-Allow-Origin: *"); // Standardize to allow all for dev
 header("Access-Control-Allow-Methods: POST, GET, OPTIONS");
-header("Access-Control-Allow-Headers: Content-Type");
+header("Access-Control-Allow-Headers: Content-Type, Authorization, HTTP-Referer, X-Title");
 header("Content-Type: application/json");
 
 // Handle preflight OPTIONS request

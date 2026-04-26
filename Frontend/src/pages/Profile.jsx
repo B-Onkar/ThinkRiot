@@ -4,6 +4,7 @@ import Navbar from '../routes/Landingpg/Navbar';
 import { LogOut, Key, Trophy, Swords, Zap, Activity, CheckCircle2, XCircle } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { BASE_URL } from '../config';
+import DebateImprovementGuide from '../components/Profile/DebateImprovementGuide';
 
 const Profile = () => {
   const [profile, setProfile] = useState(null);
@@ -212,8 +213,8 @@ const Profile = () => {
             </motion.div>
           </div>
 
-          {/* Right Column - Debate History */}
-          <div className="lg:col-span-2">
+          {/* Right Column - Debate History & Guide */}
+          <div className="lg:col-span-2 space-y-8">
             <motion.div 
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -222,7 +223,7 @@ const Profile = () => {
             >
               <h3 className="text-xl font-light tracking-wide mb-6">Debate History</h3>
               {profile?.history?.length > 0 ? (
-                <div className="space-y-4 max-h-[800px] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent">
+                <div className="space-y-4 max-h-[985px] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent">
                   {profile.history.map((h, i) => (
                     <div key={i} className="bg-[#0a0a0a] border border-white/5 rounded-2xl p-5 hover:border-white/10 transition-colors">
                       <div className="flex justify-between items-start mb-4">
@@ -267,6 +268,24 @@ const Profile = () => {
                   <p>No debates found. Step into the arena!</p>
                 </div>
               )}
+            </motion.div>
+
+            {/* Performance Guide Section */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.5 }}
+            >
+              <DebateImprovementGuide 
+                scores={profile?.history?.[0]?.metrics ? {
+                  logic: profile.history[0].metrics.logic || 50,
+                  evidence: profile.history[0].metrics.evidence || 50,
+                  consistency: profile.history[0].metrics.consistency || 50,
+                  persuasiveness: profile.history[0].metrics.persuasiveness || 50,
+                  emotional_control: profile.history[0].metrics.emotional_control || 50,
+                  fallacies: profile.history[0].metrics.fallacies || 0
+                } : null}
+              />
             </motion.div>
           </div>
         </div>

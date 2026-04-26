@@ -116,9 +116,21 @@ Return STRICT JSON only. No markdown. No explanation.
 Output must start with { and end with }.
 PROMPT;
 
-// Call Gemini API for scoring
+// Call Gemini API for scoring with fallback keys
 $apiUrl = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
-$apiKey = "AIzaSyA6bC6Xl4UnOkbcPr6HvKzRZ1uRgWUi-Hk";
+$geminiKeys = [
+    $env['GEMINI_API_KEY'] ?? '',
+    $env['GEMINI_API_KEY2'] ?? '',
+    $env['GEMINI_API_KEY3'] ?? ''
+];
+
+$geminiKeys = array_filter($geminiKeys); // Remove empty values
+
+if (empty($geminiKeys)) {
+    http_response_code(500);
+    echo json_encode(["success" => false, "message" => "No Gemini API keys configured in .env"]);
+    exit();
+}
 
 $apiBody = json_encode([
     "model" => $model,
@@ -131,25 +143,60 @@ $apiBody = json_encode([
     "temperature" => 0.2 // lower = more consistent scoring
 ]);
 
-$ch = curl_init($apiUrl);
+$response = null;
+$httpCode = 0;
+$error = null;
 
-curl_setopt_array($ch, [
-    CURLOPT_POST => true,
-    CURLOPT_POSTFIELDS => $apiBody,
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_HTTPHEADER => [
-        "Content-Type: application/json",
-        "Authorization: Bearer " . $apiKey
-    ],
-    CURLOPT_TIMEOUT => 60,
-    CURLOPT_SSL_VERIFYPEER => false,
-    CURLOPT_SSL_VERIFYHOST => 0,
-]);
+foreach ($geminiKeys as $index => $apiKey) {
+    $ch = curl_init($apiUrl);
+    curl_setopt_array($ch, [
+        CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => $apiBody,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_HTTPHEADER => [
+            "Content-Type: application/json",
+            "Authorization: Bearer " . $apiKey
+        ],
+        CURLOPT_TIMEOUT => 45,
+        CURLOPT_SSL_VERIFYPEER => false,
+        CURLOPT_SSL_VERIFYHOST => 0,
+    ]);
 
-$response = curl_exec($ch);
-$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-$error = curl_error($ch);
-unset($ch);
+    $response = curl_exec($ch);
+    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $error = curl_error($ch);
+    curl_close($ch);
+
+    // If successful (200), break the loop
+    if ($httpCode === 200 && !$error) {
+        break;
+    }
+    
+    error_log("Scoring API attempt with key " . ($index + 1) . " failed. Code: {$httpCode}. Error: {$error}");
+    
+    // If we have more keys, try the next one
+    if ($index < count($geminiKeys) - 1) {
+        continue;
+    }
+}
+
+if ($error && !$response) {
+    http_response_code(500);
+    echo json_encode([
+        "success" => false,
+        "message" => "All Gemini API attempts failed: " . $error
+    ]);
+    exit();
+}
+
+if ($httpCode >= 400) {
+    http_response_code(500);
+    echo json_encode([
+        "success" => false,
+        "message" => "All Gemini API keys failed or were rate limited ({$httpCode}): " . $response
+    ]);
+    exit();
+}
 
 if ($error) {
     http_response_code(500);

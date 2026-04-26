@@ -9,8 +9,10 @@ import InputBar from '../components/DebateArena/InputBar';
 import SearchModal from '../components/DebateArena/SearchModal';
 import ProfileModal from '../components/DebateArena/ProfileModal';
 import NewDebateModal from '../components/DebateArena/NewDebateModal';
+import MetricHints from '../components/DebateArena/MetricHints';
 
 import { BASE_URL, OPENROUTER_CONFIG } from '../config';
+import { enhanceText } from '../utils/speechEnhancer';
 
 const OPENROUTER_URL = OPENROUTER_CONFIG.apiUrl;
 const OPENROUTER_API_KEY = OPENROUTER_CONFIG.apiKey;
@@ -292,7 +294,14 @@ const DebateArena = () => {
     };
 
     recognition.onerror = () => setIsListening(false);
-    recognition.onend = () => setIsListening(false);
+    recognition.onend = () => {
+      setIsListening(false);
+      // Automatically enhance the text when user stops speaking
+      setInputValue(prev => {
+        const enhanced = enhanceText(prev).text;
+        return enhanced;
+      });
+    };
 
     recognitionRef.current = recognition;
     recognition.start();
@@ -303,7 +312,9 @@ const DebateArena = () => {
 
   // ─── Send message ───────────────────────────────────────
   const handleSend = useCallback(async () => {
-    const trimmed = inputValue.trim();
+    // Enhance text (add punctuation if missing) before sending
+    const enhanced = enhanceText(inputValue).text;
+    const trimmed = enhanced.trim();
     if (!trimmed || isGenerating || !currentChat) return;
 
     // Stop listening

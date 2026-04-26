@@ -16,44 +16,19 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit();
 }
 
-// OpenRouter API config
-$envFilePath = __DIR__ . '/../Frontend/.env';
-$envVars = [];
-
-if (file_exists($envFilePath)) {
-    $lines = file($envFilePath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-    foreach ($lines as $line) {
-        $line = trim($line);
-        if (empty($line) || strpos($line, '#') === 0) continue;
-        $parts = explode('=', $line, 2);
-        if (count($parts) === 2) {
-            $key = trim($parts[0]);
-            $key = str_replace("\r", '', $key); //my
-            // Remove UTF-8 BOM if present
-            if (substr($key, 0, 3) === "\xEF\xBB\xBF") {
-                $key = substr($key, 3);
-            }
-            // Strip possible quotes
-            $val = trim($parts[1]);
-            $val = trim($val, "\"'");
-            $envVars[$key] = $val;
-        }
-    }
-} else {
-    error_log("OpenRouter Chat Error: Could not find .env file at $envFilePath");
-}
+require_once __DIR__ . '/config.php';
 
 $API_KEYS = [
-    $envVars['VITE_OPENROUTER_API_KEY_1'] ?? '',
-    $envVars['VITE_OPENROUTER_API_KEY_2'] ?? '',
-    $envVars['VITE_OPENROUTER_API_KEY_3'] ?? '',
-    $envVars['VITE_OPENROUTER_API_KEY_4'] ?? '',
-    $envVars['VITE_OPENROUTER_API_KEY_5'] ?? '',
-    $envVars['VITE_OPENROUTER_API_KEY_6'] ?? '',
-    $envVars['VITE_OPENROUTER_API_KEY_7'] ?? '',
-    $envVars['VITE_OPENROUTER_API_KEY_8'] ?? '',
-    $envVars['VITE_OPENROUTER_API_KEY_9'] ?? '',
-    $envVars['VITE_OPENROUTER_API_KEY_10'] ?? '',
+    $env['VITE_OPENROUTER_API_KEY_1'] ?? '',
+    $env['VITE_OPENROUTER_API_KEY_2'] ?? '',
+    $env['VITE_OPENROUTER_API_KEY_3'] ?? '',
+    $env['VITE_OPENROUTER_API_KEY_4'] ?? '',
+    $env['VITE_OPENROUTER_API_KEY_5'] ?? '',
+    $env['VITE_OPENROUTER_API_KEY_6'] ?? '',
+    $env['VITE_OPENROUTER_API_KEY_7'] ?? '',
+    $env['VITE_OPENROUTER_API_KEY_8'] ?? '',
+    $env['VITE_OPENROUTER_API_KEY_9'] ?? '',
+    $env['VITE_OPENROUTER_API_KEY_10'] ?? '',
 ];
 
 $MODELS = [

@@ -17,8 +17,10 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit();
 }
 
+require_once __DIR__ . '/config.php';
+
 // Ollama Cloud API config
-$OLLAMA_API_KEY = '6536b5bcac2e4d798ea546ba0a361ffa.WYHnLb3aL9gRICxGcL6fQVo5';
+$OLLAMA_API_KEY = $env['OLLAMA_API_KEY'] ?? '6536b5bcac2e4d798ea546ba0a361ffa.WYHnLb3aL9gRICxGcL6fQVo5';
 $OLLAMA_API_URL = 'https://ollama.com/api/chat';
 
 // Parse request body
